@@ -1,0 +1,4228 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#5B5CE6">
+  <title>BasahanCheck DC — DC Bandung Dual-Check System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%235B5CE6'/%3E%3Cstop offset='100%25' stop-color='%23818CF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 24l14-8 14 8v16l-14 8-14-8V24z' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M18 24l14 8 14-8M32 32v16' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='48' r='11' fill='%2310B981'/%3E%3Cpath d='M43.5 48l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%235B5CE6'/%3E%3Cstop offset='100%25' stop-color='%23818CF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 24l14-8 14 8v16l-14 8-14-8V24z' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M18 24l14 8 14-8M32 32v16' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='48' r='11' fill='%2310B981'/%3E%3Cpath d='M43.5 48l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Free -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- SheetJS (XLSX) untuk Download Template & Import Excel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- html2canvas untuk Generate & Share Screenshot Surat Jalan -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* ========================================================================
+       DESIGN TOKENS — MODERN CLEAN SAAS (Ekstraksi Referensi UI)
+       ======================================================================== */
+    :root {
+      --bg-canvas: #F4F6FB;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #F8FAFC;
+      --bg-glass: rgba(255, 255, 255, 0.85);
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --primary: #5B5CE6;
+      --primary-hover: #4A4BD4;
+      --primary-soft: #EEF2FF;
+      --navy: #1E293B;
+      --emerald: #10B981;
+      --emerald-soft: #ECFDF5;
+      --amber: #F59E0B;
+      --amber-soft: #FFFBEB;
+      --rose: #EF4444;
+      --rose-soft: #FEF2F2;
+      --sky: #0EA5E9;
+      --sky-soft: #F0F9FF;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.12);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --sidebar-w: 256px;
+      --sidebar-collapsed: 78px;
+      --topbar-h: 68px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0B1120;
+      --bg-surface: #1E293B;
+      --bg-surface-2: #151E2E;
+      --bg-glass: rgba(30, 41, 59, 0.85);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-color: #334155;
+      --primary: #7C7DF5;
+      --primary-hover: #6366F1;
+      --primary-soft: rgba(91, 92, 230, 0.18);
+      --navy: #0F172A;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose-soft: rgba(239, 68, 68, 0.16);
+      --sky-soft: rgba(14, 165, 233, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    /* ========================================================================
+       LOGIN VIEW (KARTU TERPUSAT BERSIH)
+       ======================================================================== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, var(--primary-soft), transparent 45%),
+                  radial-gradient(circle at bottom left, var(--sky-soft), transparent 45%),
+                  var(--bg-canvas);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .login-theme-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), #818CF8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 24px rgba(91, 92, 230, 0.32);
+    }
+
+    .login-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .login-sub { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; margin-bottom: 26px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    .input-wrap i.left-ico {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 14px;
+    }
+    .form-control {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface-2);
+      color: var(--text-main);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .form-control.has-left { padding-left: 40px; }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+    .pass-toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;
+    }
+    .caps-warning {
+      font-size: 12px; color: var(--amber); margin-top: 6px; display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ========================================================================
+       BUTTONS & BADGES
+       ======================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(91, 92, 230, 0.25); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover:not(:disabled) { opacity: 0.92; }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-outline { background: var(--bg-surface); color: var(--text-main); border: 1.5px solid var(--border-color); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-muted { background: var(--bg-surface-2); color: var(--text-muted); border: 1px solid var(--border-color); }
+
+    /* ========================================================================
+       APP SHELL (DESKTOP 2-KOLOM + MOBILE BOTTOM DOCK)
+       ======================================================================== */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar Desktop */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.25s ease;
+    }
+    .sidebar.collapsed { width: var(--sidebar-collapsed); }
+
+    .sidebar-header {
+      height: var(--topbar-h);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .sidebar-logo {
+      width: 40px; height: 40px; flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #818CF8);
+      color: #fff;
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .sidebar-brand-text { overflow: hidden; white-space: nowrap; }
+    .sidebar-brand-text h2 { font-size: 15.5px; font-weight: 800; line-height: 1.2; }
+    .sidebar-brand-text span { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .sidebar.collapsed .sidebar-brand-text { display: none; }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 13.5px; font-weight: 600;
+      cursor: pointer; border: none; background: transparent;
+      width: 100%; text-align: left;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .nav-item i { width: 20px; text-align: center; font-size: 16px; flex-shrink: 0; }
+    .nav-item:hover { background: var(--bg-surface-2); color: var(--text-main); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 12px; }
+    .sidebar.collapsed .nav-item span { display: none; }
+
+    .sidebar-footer {
+      padding: 14px 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Main Content Wrapper */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left 0.25s ease;
+    }
+    .sidebar.collapsed + .main-wrap { margin-left: var(--sidebar-collapsed); }
+
+    /* Glass Topbar */
+    .topbar {
+      height: var(--topbar-h);
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-right: auto;
+      min-width: 0;
+    }
+    .topbar-title-wrap {
+      min-width: 0;
+      overflow: hidden;
+    }
+    .topbar-title-wrap h2,
+    .topbar-title-wrap span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: grid; place-items: center;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .notif-dot {
+      position: absolute; top: -4px; right: -4px;
+      min-width: 19px; height: 19px; padding: 0 5px;
+      border-radius: 999px;
+      background: var(--rose); color: #fff;
+      font-size: 10.5px; font-weight: 800;
+      display: grid; place-items: center;
+      border: 2px solid var(--bg-surface);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .date-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .date-chip input[type="date"] {
+      border: none; background: transparent; color: var(--text-main);
+      font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .date-chip input[type="date"]:focus { outline: none; }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 10px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--navy); color: #fff;
+      display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    }
+    .user-meta { line-height: 1.2; text-align: left; }
+    .user-meta strong { display: block; font-size: 12.5px; }
+    .user-meta span { font-size: 10.5px; color: var(--primary); font-weight: 700; }
+
+    /* Content Body */
+    .content-area { flex: 1; padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    /* Footer */
+    .app-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
+      display: inline-block; margin-right: 6px;
+    }
+
+    /* ========================================================================
+       MOBILE BOTTOM NAVIGATION DOCK (Persis Referensi UI)
+       ======================================================================== */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 68px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+      z-index: 45;
+      padding: 0 10px;
+      align-items: center;
+      justify-content: space-around;
+    }
+    .dock-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; background: none; border: none; color: var(--text-muted);
+      font-size: 10.5px; font-weight: 600; cursor: pointer; min-width: 56px;
+    }
+    .dock-btn i { font-size: 18px; }
+    .dock-btn.active { color: var(--primary); }
+    .dock-fab {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #818CF8);
+      color: #fff; border: 4px solid var(--bg-canvas);
+      display: grid; place-items: center; font-size: 20px;
+      transform: translateY(-16px);
+      box-shadow: 0 10px 22px rgba(91, 92, 230, 0.42);
+      cursor: pointer;
+    }
+
+    /* ========================================================================
+       CARDS, BENTO DASHBOARD & CIRCULAR PROGRESS RING
+       ======================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bento-top {
+      display: grid;
+      grid-template-columns: 1.25fr 2fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .progress-hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .ring-wrap { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 104px; height: 104px; }
+    .ring-bg { fill: none; stroke: var(--primary-soft); stroke-width: 10; }
+    .ring-val { fill: none; stroke: var(--primary); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+    .ring-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 21px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-ico {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+    }
+    .kpi-info span { display: block; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-info strong { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .chart-box { height: 240px; position: relative; margin-top: 12px; }
+
+    /* ========================================================================
+       FILTER PILLS, CHECKBOX PRINT BAR & TOKO GRID
+       ======================================================================== */
+    .toolbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+    }
+    .pills-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(91, 92, 230, 0.28); }
+
+    .search-box {
+      position: relative; width: 260px; max-width: 100%;
+    }
+    .search-box i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
+    .search-box input[type="text"] {
+      width: 100%; height: 40px; padding: 0 14px 0 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface); color: var(--text-main); font-size: 13px;
+    }
+
+    /* Bilah Aksi Checkbox Cetak PDF Multi-Toko */
+    .print-select-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .print-chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .custom-chk {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toko-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .toko-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex; flex-direction: column; gap: 12px;
+      position: relative;
+    }
+    .toko-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .toko-card.has-selisih { border-color: var(--rose); }
+    .toko-card.is-checked {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, var(--primary-soft) 0%, var(--bg-surface) 38%);
+    }
+    .toko-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .toko-head-left { display: flex; align-items: flex-start; gap: 10px; }
+    .toko-title { font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .toko-fpp { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    .prog-bar { height: 7px; border-radius: 99px; background: var(--bg-surface-2); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 99px; background: var(--primary); transition: width 0.4s; }
+    .prog-fill.done { background: var(--emerald); }
+    .prog-fill.err { background: var(--rose); }
+
+    /* ========================================================================
+       DETAIL TOKO & TABEL ITEM (RESPONSIF DESKTOP -> KARTU MOBILE)
+       ======================================================================== */
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border-color); }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th {
+      background: var(--bg-surface-2); color: var(--text-muted);
+      font-weight: 700; text-align: left; padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color); white-space: nowrap;
+    }
+    table.data-table td {
+      padding: 13px 14px; border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    table.data-table tbody tr:hover { background: var(--bg-surface-2); }
+
+    .mobile-item-list { display: none; flex-direction: column; gap: 12px; }
+    .mobile-item-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .mobile-item-card.selisih { border-color: var(--rose); background: var(--rose-soft); }
+
+    /* ========================================================================
+       MODAL & MOBILE BOTTOM SHEET (KALKULATOR TROLLEY / KERANJANG)
+       ======================================================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 90vh;
+      background: var(--bg-surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      animation: modalIn 0.22s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 16.5px; font-weight: 800; }
+    .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-color);
+      display: flex; justify-content: flex-end; gap: 10px;
+      background: var(--bg-surface-2);
+    }
+
+    /* Kalkulator Trolley / Keranjang Styling */
+    .calc-summary {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-bottom: 14px;
+    }
+    .calc-stat {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 10px; text-align: center;
+    }
+    .calc-stat span { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .calc-stat strong { font-size: 20px; font-weight: 800; }
+
+    .trolley-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .trolley-idx {
+      width: 30px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: center;
+    }
+    .unit-toggle {
+      display: flex; border-radius: 12px; overflow: hidden;
+      border: 1.5px solid var(--border-color); flex-shrink: 0;
+    }
+    .unit-btn {
+      padding: 0 14px; height: 44px; border: none;
+      background: var(--bg-surface-2); color: var(--text-muted);
+      font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .unit-btn.active { background: var(--primary); color: #fff; }
+    .preview-formula {
+      background: var(--primary-soft); color: var(--primary);
+      padding: 10px 14px; border-radius: 12px;
+      font-weight: 800; font-size: 13.5px; text-align: center;
+      margin-top: 12px; border: 1px dashed var(--primary);
+    }
+
+    /* Stepper Dus 112 / 100 / Recekan untuk Kalkulator Crumble */
+    .crumble-dus-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .crumble-dus-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface-2);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .crumble-dus-info strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .crumble-dus-info span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stepper-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stepper-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s;
+    }
+    .stepper-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .stepper-inp {
+      width: 72px;
+      height: 38px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 0 6px;
+    }
+
+    /* Dropzone Excel */
+    .dropzone {
+      border: 2px dashed var(--primary);
+      background: var(--primary-soft);
+      border-radius: 18px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dropzone:hover { background: rgba(91, 92, 230, 0.14); }
+    .dropzone i { font-size: 36px; color: var(--primary); margin-bottom: 10px; }
+
+    /* Drawer Notifikasi */
+    .notif-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 380px; max-width: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      box-shadow: var(--shadow-lg);
+      z-index: 90;
+      display: flex; flex-direction: column;
+    }
+    .notif-item {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer; transition: background 0.15s;
+    }
+    .notif-item:hover { background: var(--bg-surface-2); }
+    .notif-item.unread { background: var(--rose-soft); border-left: 4px solid var(--rose); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; top: 20px; right: 20px; z-index: 120;
+      display: flex; flex-direction: column; gap: 10px; max-width: 340px;
+    }
+    .toast {
+      background: var(--navy); color: #fff;
+      padding: 13px 16px; border-radius: 14px;
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 10px;
+      animation: modalIn 0.2s ease;
+    }
+    .toast.success { background: #059669; }
+    .toast.error { background: #DC2626; }
+    .toast.warning { background: #D97706; }
+
+    /* ========================================================================
+       RESPONSIVE BREAKPOINTS (MOBILE APP-LIKE)
+       ======================================================================== */
+    @media (max-width: 991px) {
+      .sidebar { display: none; }
+      .main-wrap { margin-left: 0 !important; padding-bottom: 78px; }
+      .mobile-dock { display: flex; }
+      .bento-top, .charts-grid { grid-template-columns: 1fr; }
+      .topbar {
+        height: auto;
+        min-height: 60px;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        row-gap: 8px;
+        column-gap: 8px;
+      }
+      .topbar-left {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .topbar-right {
+        flex-shrink: 0;
+        gap: 6px;
+      }
+      .topbar .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .topbar .user-pill {
+        padding: 2px;
+        border-radius: 50%;
+      }
+      .topbar .user-avatar {
+        width: 32px;
+        height: 32px;
+      }
+      .topbar .date-chip {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        padding: 7px 12px;
+        border-radius: 10px;
+        background: var(--bg-surface-2);
+      }
+      .topbar .date-chip input[type="date"] {
+        text-align: right;
+      }
+      .content-area { padding: 16px 14px; }
+      .user-meta { display: none; }
+      .desktop-only { display: none !important; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-title-wrap h2 { font-size: 15px !important; }
+      .topbar-title-wrap span { font-size: 11px !important; }
+      .table-wrap.responsive-hide { display: none; }
+      .mobile-item-list { display: flex; }
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-box {
+        max-width: 100%; max-height: 92vh;
+        border-radius: 24px 24px 0 0;
+      }
+      .kpi-grid { gap: 10px; }
+      .kpi-card { padding: 12px; }
+      .users-card-pad { padding: 16px 14px; }
+      .users-add-btn { width: 100%; }
+    }
+
+    /* ========================================================================
+       PRINT & SCREENSHOT LAYOUT — A4 LANDSCAPE 100% SESUAI PDF CHOCOMORY
+       ======================================================================== */
+    #print-area { display: none; }
+
+    /* Stage off-screen untuk merender screenshot Surat Jalan beresolusi tinggi */
+    #screenshot-stage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 1120px;
+      background: #ffffff;
+      color: #000000;
+      padding: 24px 28px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5px;
+      line-height: 1.3;
+      z-index: -1;
+    }
+
+    /* Pratinjau Screenshot Modal */
+    .ss-preview-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ss-preview-card {
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-surface-2);
+    }
+    .ss-preview-card img {
+      width: 100%;
+      display: block;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .ss-preview-foot {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Gaya Surat Jalan bersama (dipakai untuk Cetak PDF dan Share Screenshot) */
+    .sj-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .sj-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+    .sj-company {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .sj-type-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 10px;
+      border: 1.5px solid #000;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: #F3F4F6 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sj-doc-right {
+      text-align: right;
+    }
+    .sj-fpp-no {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .sj-print-date {
+      font-size: 9.5px;
+      color: #222;
+      margin-top: 3px;
+    }
+
+    .sj-meta-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+    }
+    .sj-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .sj-meta-table td {
+      padding: 2px 4px;
+      vertical-align: top;
+    }
+    .sj-meta-table td.lbl {
+      width: 82px;
+      color: #333;
+    }
+    .sj-meta-table td.val {
+      font-weight: 700;
+    }
+    .sj-meta-line {
+      display: inline-block;
+      min-width: 125px;
+      border-bottom: 1px dotted #444;
+    }
+
+    .sj-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      table-layout: fixed;
+    }
+    .sj-table th, .sj-table td {
+      border: 1px solid #000;
+      padding: 4.5px 6px;
+      font-size: 10px;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    .sj-table th {
+      background: #EAEAEA !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      font-size: 9.5px;
+    }
+    .sj-table td.center { text-align: center; }
+    .sj-table td.right { text-align: right; }
+    .sj-table td.bold { font-weight: 700; }
+    .sj-sku {
+      display: block;
+      font-size: 9px;
+      color: #333;
+      margin-top: 1px;
+    }
+    .sj-trolley-cell {
+      text-align: center;
+      font-weight: 700;
+      font-size: 10px;
+    }
+    .sj-check-mark {
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .sj-total-row td {
+      background: #F5F5F5 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-weight: 700;
+    }
+
+    .sj-bottom-section {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .sj-crumble-table {
+      width: 52%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+    .sj-crumble-table th, .sj-crumble-table td {
+      border: 1px solid #000;
+      padding: 4px 7px;
+      font-size: 9.5px;
+    }
+    .sj-crumble-table th {
+      background: #EAEAEA !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      text-align: left;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .sj-crumble-table th.center { text-align: center; }
+
+    .sj-sign-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 10.5px;
+    }
+    .sj-sign-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 70px;
+    }
+    .sj-sign-title {
+      font-weight: 600;
+    }
+    .sj-sign-line {
+      border-top: 1px solid #000;
+      padding-top: 4px;
+      font-weight: 700;
+      margin-top: 42px;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm 10mm;
+      }
+      html, body {
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #login-view, #app-shell, .modal-backdrop, .notif-drawer, .toast-wrap, #screenshot-stage { display: none !important; }
+      #print-area {
+        display: block !important;
+        width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #000;
+        font-size: 10.5px;
+        line-height: 1.3;
+      }
+
+      /* Pemisah halaman otomatis saat mencetak banyak toko terpilih */
+      .sj-page {
+        page-break-after: always;
+        break-after: page;
+      }
+      .sj-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <!-- ======================================================================
+       1. HALAMAN LOGIN (KARTU TERPUSAT BERSIH)
+       ====================================================================== -->
+  <div id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <button class="login-theme-btn" onclick="toggleTheme()" title="Ganti Tema Terang/Gelap">
+        <i id="login-theme-ico" class="fa-solid fa-moon"></i>
+      </button>
+
+      <div class="brand-badge">
+        <i class="fa-solid fa-boxes-packing"></i>
+      </div>
+      <h1 class="login-title">BasahanCheck DC</h1>
+      <p class="login-sub">PT Chocomory Cokelat Persada — DC Bandung<br>Sistem Dual-Check Chiller &amp; Loading Mobil</p>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user left-ico"></i>
+            <input type="text" id="login-user" class="form-control has-left" placeholder="Masukkan username" autocomplete="username" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock left-ico"></i>
+            <input type="password" id="login-pass" class="form-control has-left" placeholder="Masukkan password" autocomplete="current-password" onkeyup="checkCaps(event)" required>
+            <button type="button" class="pass-toggle" onclick="togglePassVisibility('login-pass', this)">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div id="caps-warn" class="caps-warning hidden">
+            <i class="fa-solid fa-triangle-exclamation"></i> Caps Lock sedang aktif
+          </div>
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block" style="margin-top: 10px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       2. APLIKASI UTAMA (DESKTOP 2-KOLOM + MOBILE BOTTOM DOCK)
+       ====================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-boxes-packing"></i></div>
+        <div class="sidebar-brand-text">
+          <h2>BasahanCheck</h2>
+          <span>DC Bandung System</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')" title="Dashboard">
+          <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="toko" onclick="switchView('toko')" title="Cek Kiriman Toko">
+          <i class="fa-solid fa-store"></i><span>Cek Kiriman Toko</span>
+        </button>
+        <button class="nav-item leader-only hidden" data-view="excel" onclick="switchView('excel')" title="Kelola & Import Excel FPP">
+          <i class="fa-solid fa-file-excel"></i><span>Import FPP Excel</span>
+        </button>
+        <button class="nav-item leader-only hidden" data-view="users" onclick="switchView('users')" title="Manajemen Akun">
+          <i class="fa-solid fa-users-gear"></i><span>Manajemen Akun</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" onclick="openChangePasswordModal()" title="Ganti Password">
+          <i class="fa-solid fa-key"></i><span>Ganti Password</span>
+        </button>
+        <button class="nav-item" style="color: var(--rose);" onclick="handleLogout()" title="Keluar">
+          <i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WRAP -->
+    <div class="main-wrap">
+      <!-- FIXED GLASS TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn desktop-only" onclick="toggleSidebar()" title="Ciutkan Sidebar">
+            <i class="fa-solid fa-bars-staggered"></i>
+          </button>
+          <div class="topbar-title-wrap">
+            <h2 id="topbar-title" style="font-size: 16px; font-weight: 800; line-height: 1.2;">Dashboard</h2>
+            <span id="topbar-sub" style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">DC Bandung</span>
+          </div>
+        </div>
+
+        <!-- Tanggal FPP: Date Picker untuk Leader, Badge Terkunci Hari Ini untuk Chiller/Mobil -->
+        <div class="date-chip" id="date-control-wrap">
+          <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 12px;">
+            <i class="fa-regular fa-calendar" style="color: var(--primary);"></i>
+            <span class="mobile-date-prefix">Tanggal FPP</span>
+          </span>
+          <input type="date" id="leader-date-picker" class="hidden" onchange="onLeaderDateChange(this.value)">
+          <span id="fixed-date-label"></span>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="refreshWorkspace(true)" title="Muat Ulang Data">
+            <i id="sync-ico" class="fa-solid fa-rotate"></i>
+          </button>
+
+          <button class="icon-btn" onclick="toggleNotifDrawer()" title="Notifikasi Selisih">
+            <i class="fa-regular fa-bell"></i>
+            <span id="notif-badge" class="notif-dot hidden">0</span>
+          </button>
+
+          <button class="icon-btn" onclick="toggleTheme()" title="Ganti Tema">
+            <i id="app-theme-ico" class="fa-solid fa-moon"></i>
+          </button>
+
+          <div class="user-pill" onclick="openProfileMenuModal()">
+            <div id="user-avatar" class="user-avatar">U</div>
+            <div class="user-meta">
+              <strong id="user-name-label">User</strong>
+              <span id="user-role-label">Role</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="content-area">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard">
+          <div class="bento-top">
+            <div class="progress-hero">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 100 100">
+                  <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
+                  <circle id="ring-progress-circle" class="ring-val" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+                </svg>
+                <div class="ring-text">
+                  <span id="kpi-pct-text">0%</span>
+                </div>
+              </div>
+              <div>
+                <span class="badge badge-primary" style="margin-bottom: 6px;">Progres Harian</span>
+                <h3 id="dash-greeting" style="font-size: 18px; font-weight: 800;">Halo!</h3>
+                <p id="dash-progress-sub" style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">
+                  0 dari 0 item terverifikasi di mobil.
+                </p>
+                <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button class="btn btn-primary btn-sm" onclick="switchView('toko')">
+                    <i class="fa-solid fa-clipboard-check"></i> Mulai Cek Toko
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-ico" style="background: var(--primary-soft); color: var(--primary);">
+                  <i class="fa-solid fa-store"></i>
+                </div>
+                <div class="kpi-info">
+                  <span>Toko Selesai / Total</span>
+                  <strong id="kpi-toko">0 / 0</strong>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-ico" style="background: var(--sky-soft); color: var(--sky);">
+                  <i class="fa-solid fa-snowflake"></i>
+                </div>
+                <div class="kpi-info">
+                  <span>Chiller Siap Muat</span>
+                  <strong id="kpi-chiller">0 / 0</strong>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-ico" style="background: var(--emerald-soft); color: var(--emerald);">
+                  <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <div class="kpi-info">
+                  <span>Target Volume (PCS/BOX)</span>
+                  <strong id="kpi-qty">0</strong>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-ico" style="background: var(--rose-soft); color: var(--rose);">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="kpi-info">
+                  <span>Item Selisih Mobil</span>
+                  <strong id="kpi-selisih" style="color: var(--rose);">0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 15px; font-weight: 800;">Volume Kiriman per Toko</h3>
+                <span class="badge badge-muted">Top Tujuan</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-volume"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 15px; font-weight: 800;">Status Verifikasi Item</h3>
+                <span class="badge badge-muted">Breakdown</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-status"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CEK KIRIMAN TOKO (GRID TOKO + CHECKBOX PRINT + DETAIL TOKO) -->
+        <section id="view-toko" class="hidden">
+          <!-- Sub-view A: Daftar Kartu Toko -->
+          <div id="toko-list-panel">
+            <div class="toolbar-row">
+              <div class="pills-row" id="toko-filter-pills">
+                <button class="pill-btn active" onclick="setTokoFilter('ALL', this)">Semua</button>
+                <button class="pill-btn" onclick="setTokoFilter('BELUM', this)">Belum Dicek</button>
+                <button class="pill-btn" onclick="setTokoFilter('CHILLER_OK', this)">Chiller OK</button>
+                <button class="pill-btn" onclick="setTokoFilter('SELISIH', this)">Ada Selisih</button>
+                <button class="pill-btn" onclick="setTokoFilter('SELESAI', this)">Selesai</button>
+              </div>
+
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="toko-search" placeholder="Cari nama toko / No. FPP..." oninput="renderTokoGrid()">
+              </div>
+            </div>
+
+            <!-- Bilah Checkbox Pilih Cetak PDF & Share Screenshot Multi-Toko -->
+            <div class="print-select-bar">
+              <label class="print-chk-label">
+                <input type="checkbox" id="chk-select-all-print" class="custom-chk" onchange="toggleSelectAllPrint(this.checked)">
+                <span>Pilih Semua Toko Tampil (PDF / Share Screenshot)</span>
+                <span id="print-selected-badge" class="badge badge-primary">0 dipilih</span>
+              </label>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="btn-clear-print-sel" class="btn btn-outline btn-sm hidden" onclick="clearPrintSelection()">
+                  Reset Pilihan
+                </button>
+                <button id="btn-share-selected" class="btn btn-primary btn-sm" disabled onclick="shareSelectedScreenshots()">
+                  <i class="fa-solid fa-share-nodes"></i> Share Screenshot
+                </button>
+                <button id="btn-print-selected" class="btn btn-navy btn-sm" disabled onclick="printSelectedSuratJalan()">
+                  <i class="fa-solid fa-print"></i> Cetak PDF
+                </button>
+              </div>
+            </div>
+
+            <div id="toko-grid" class="toko-grid"></div>
+          </div>
+
+          <!-- Sub-view B: Detail Item Toko -->
+          <div id="toko-detail-panel" class="hidden">
+            <div class="card" style="margin-bottom: 16px;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <button class="icon-btn" onclick="closeTokoDetail()" title="Kembali ke Daftar Toko">
+                    <i class="fa-solid fa-arrow-left"></i>
+                  </button>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <h2 id="detail-toko-name" style="font-size: 19px; font-weight: 800;">ANGGREK</h2>
+                      <span id="detail-toko-jenis" class="badge badge-primary">KIRIM TOKO</span>
+                    </div>
+                    <p id="detail-toko-meta" style="font-size: 12.5px; color: var(--text-muted); font-weight: 600; margin-top: 2px;">
+                      No. FPP: -
+                    </p>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button id="btn-edit-driver" class="btn btn-outline btn-sm hidden" onclick="openDriverModal()">
+                    <i class="fa-solid fa-id-card"></i> Driver / Segel
+                  </button>
+                  <button id="btn-share-current" class="btn btn-primary btn-sm" onclick="shareCurrentScreenshot()">
+                    <i class="fa-solid fa-share-nodes"></i> Share Screenshot
+                  </button>
+                  <button class="btn btn-navy btn-sm" onclick="printCurrentSuratJalan()">
+                    <i class="fa-solid fa-print"></i> Cetak PDF
+                  </button>
+                  <button id="btn-delete-toko" class="btn btn-rose btn-sm leader-only hidden" onclick="openConfirmDeleteToko()">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="detail-driver-bar" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; color: var(--text-muted);">
+              </div>
+            </div>
+
+            <!-- Tabel Item (Desktop) -->
+            <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 16px;">
+              <div class="table-wrap responsive-hide" style="border: none;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>NO</th>
+                      <th>ITEM &amp; SKU</th>
+                      <th>ED</th>
+                      <th>TARGET FPP</th>
+                      <th>JUMLAH KERANJANG / TROLLEY</th>
+                      <th>CHILLER</th>
+                      <th>MOBIL</th>
+                      <th style="text-align: right;">AKSI</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detail-items-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Kartu Item (Mobile) -->
+              <div id="detail-items-mobile" class="mobile-item-list" style="padding: 12px;"></div>
+            </div>
+
+            <!-- Rekap Otomatis Crumble & Pelengkap (Mode Lama untuk Crumble, Dual-Check Khusus Premix) -->
+            <div class="card">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <h3 style="font-size: 14.5px; font-weight: 800;">
+                  <i class="fa-solid fa-cubes-stacked" style="color: var(--primary); margin-right: 6px;"></i>
+                  Total Crumble &amp; Pelengkap (Otomatis)
+                </h3>
+                <span id="detail-premix-badge" class="badge badge-sky hidden" style="font-size: 11px;">
+                  <i class="fa-solid fa-box"></i> Khusus Premix: &le;168 pc = 1 ctn &bull; 336 pc = 2 ctn
+                </span>
+              </div>
+              <div id="detail-crumble-list" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+              <div id="detail-premix-list" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-color); display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: IMPORT EXCEL FPP (KHUSUS LEADER) -->
+        <section id="view-excel" class="hidden">
+          <div class="card" style="margin-bottom: 18px;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div>
+                <h2 style="font-size: 18px; font-weight: 800;">Pendataan FPP via Template Excel</h2>
+                <p style="font-size: 13px; color: var(--text-muted);">
+                  Unduh template matriks per tanggal, isi QTY per toko, lalu upload. Tanggal pada header Excel otomatis mengatur tanggal aktif FPP.
+                </p>
+              </div>
+              <button class="btn btn-emerald" onclick="downloadExcelTemplate()">
+                <i class="fa-solid fa-file-arrow-down"></i> Download Template Excel (.xlsx)
+              </button>
+            </div>
+
+            <div class="dropzone" onclick="document.getElementById('excel-file-input').click()">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <h3 style="font-size: 15px; font-weight: 800;">Klik untuk Pilih File Excel FPP (.xlsx / .xls)</h3>
+              <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
+                Format matriks kolom: Tanggal di pojok kiri atas + ORIGINAL, CNC, MATCHA, SM MATCHA, TRM DUBAI, MOO MOO, MOCHI
+              </p>
+              <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileSelect(event)">
+            </div>
+          </div>
+
+          <!-- Preview Hasil Parsing Excel -->
+          <div id="excel-preview-card" class="card hidden">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
+              <div>
+                <span class="badge badge-emerald" style="margin-bottom: 6px;">File Siap Import</span>
+                <h3 id="excel-preview-title" style="font-size: 16px; font-weight: 800;">Pratinjau Data FPP</h3>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div>
+                  <label class="form-label" style="margin-bottom: 2px;">Tanggal FPP Terdeteksi:</label>
+                  <input type="date" id="excel-detected-date" class="form-control" style="height: 38px;">
+                </div>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-top: 16px;">
+                  <input type="checkbox" id="excel-overwrite" checked> Timpa data tanggal ini jika ada
+                </label>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="max-height: 360px; overflow-y: auto; margin-bottom: 16px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>TOKO TUJUAN</th>
+                    <th>RINCIAN ITEM TERDETEKSI</th>
+                    <th style="text-align: right;">TOTAL QTY</th>
+                  </tr>
+                </thead>
+                <tbody id="excel-preview-tbody"></tbody>
+              </table>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+              <button class="btn btn-outline" onclick="resetExcelPreview()">Batal</button>
+              <button id="btn-confirm-import" class="btn btn-primary" onclick="submitExcelImport()">
+                <i class="fa-solid fa-database"></i> Import ke Database Sekarang
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: MANAJEMEN AKUN (KHUSUS LEADER) -->
+        <section id="view-users" class="hidden">
+          <div class="card users-card-pad">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+              <div>
+                <h2 style="font-size: 18px; font-weight: 800;">Manajemen Akun Pengguna</h2>
+                <p style="font-size: 13px; color: var(--text-muted);">Khusus Leader untuk membuat dan mengatur akses akun Leader, Chiller, dan Mobil.</p>
+              </div>
+              <button class="btn btn-primary users-add-btn" onclick="openUserModal(null)">
+                <i class="fa-solid fa-user-plus"></i> Buat Akun Baru
+              </button>
+            </div>
+
+            <!-- Tabel Akun (Desktop & Tablet) -->
+            <div class="table-wrap responsive-hide">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>USERNAME</th>
+                    <th>NAMA LENGKAP</th>
+                    <th>ROLE AKSES</th>
+                    <th>STATUS</th>
+                    <th style="text-align: right;">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- Kartu Akun (Mobile) -->
+            <div id="users-mobile-list" class="mobile-item-list"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="app-footer">
+        <div><span class="sync-dot"></span><strong>BasahanCheck DC</strong> — PT Chocomory Cokelat Persada DC Bandung</div>
+        <div id="footer-sync-time">Sinkronisasi siap</div>
+      </footer>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION DOCK -->
+    <nav class="mobile-dock">
+      <button class="dock-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+        <i class="fa-solid fa-house"></i><span>Beranda</span>
+      </button>
+      <button class="dock-btn" data-view="toko" onclick="switchView('toko')">
+        <i class="fa-solid fa-store"></i><span>Toko</span>
+      </button>
+      <button class="dock-fab" onclick="handleCenterFab()" title="Aksi Cepat">
+        <i class="fa-solid fa-clipboard-check"></i>
+      </button>
+      <button class="dock-btn" onclick="toggleNotifDrawer()">
+        <i class="fa-regular fa-bell"></i><span>Notif</span>
+      </button>
+      <button class="dock-btn" onclick="openProfileMenuModal()">
+        <i class="fa-regular fa-user"></i><span>Akun</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ======================================================================
+       3. DRAWER NOTIFIKASI (REAL-TIME SELISIH MOBIL <-> CHILLER)
+       ====================================================================== -->
+  <div id="notif-drawer" class="notif-drawer hidden">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-bell" style="color: var(--primary); margin-right: 6px;"></i> Notifikasi</h3>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-outline btn-sm" onclick="markAllNotifsRead()">Tandai Baca</button>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="toggleNotifDrawer()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="notif-list-body" style="flex: 1; overflow-y: auto;"></div>
+  </div>
+
+  <!-- ======================================================================
+       4. MODAL KALKULATOR TROLLEY (T) & KERANJANG (K) — CHECKER CHILLER
+       ====================================================================== -->
+  <div id="modal-chiller" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="calc-item-title">TIRAMISUSU ORIGINAL</h3>
+          <span id="calc-item-sub" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">ANGGREK</span>
+        </div>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-chiller')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="calc-summary">
+          <div class="calc-stat">
+            <span>Target FPP</span>
+            <strong id="calc-target" style="color: var(--primary);">0</strong>
+          </div>
+          <div class="calc-stat">
+            <span>Total Fisik</span>
+            <strong id="calc-total">0</strong>
+          </div>
+          <div class="calc-stat">
+            <span>Selisih</span>
+            <strong id="calc-diff">0</strong>
+          </div>
+        </div>
+
+        <div id="calc-status-banner" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Rincian Trolley (T) / Keranjang (K):</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addTrolleyRow('', 'T')">
+            <i class="fa-solid fa-plus"></i> Tambah Baris
+          </button>
+        </div>
+
+        <div id="trolley-rows-wrap"></div>
+
+        <div id="calc-formula-preview" class="preview-formula">Belum ada input</div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-chiller')">Batal</button>
+        <button id="btn-save-chiller" class="btn btn-primary" onclick="submitChillerCheck()">
+          <i class="fa-solid fa-check"></i> Simpan Hitungan Chiller
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       5. MODAL KALKULATOR HITUNG ULANG — CHECKER MOBIL
+       (Hanya bisa Selesai jika hitungan fisik Mobil == Target FPP)
+       ====================================================================== -->
+  <div id="modal-mobil" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="mobil-item-title">Hitung Muatan Mobil</h3>
+          <span id="mobil-item-sub" style="font-size: 12px; color: var(--text-muted); font-weight: 600;"></span>
+        </div>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-mobil')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Referensi dari Checker Chiller -->
+        <div style="background: var(--bg-surface-2); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="color: var(--text-muted); font-weight: 600;"><i class="fa-solid fa-snowflake" style="color: var(--sky);"></i> Rincian Chiller:</span>
+            <strong id="mobil-rincian-chiller" style="color: var(--primary);">-</strong>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-outline btn-sm" style="min-height: 30px; padding: 0 10px; font-size: 11.5px;" onclick="copyChillerToMobilRows()" title="Muat ulang sesuai rincian Chiller">
+              <i class="fa-solid fa-copy"></i> Ikuti Chiller
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="min-height: 30px; padding: 0 10px; font-size: 11.5px; color: var(--rose);" onclick="clearMobilRows()" title="Kosongkan untuk hitung dari nol">
+              <i class="fa-solid fa-eraser"></i> Kosongkan
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Kalkulator Mobil -->
+        <div class="calc-summary">
+          <div class="calc-stat">
+            <span>Target FPP</span>
+            <strong id="mobil-calc-target" style="color: var(--primary);">0</strong>
+          </div>
+          <div class="calc-stat">
+            <span>Hitungan Mobil</span>
+            <strong id="mobil-calc-total">0</strong>
+          </div>
+          <div class="calc-stat">
+            <span>Selisih</span>
+            <strong id="mobil-calc-diff">0</strong>
+          </div>
+        </div>
+
+        <div id="mobil-status-banner" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Hitung Fisik di Mobil (T / K):</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addMobilRow('', 'T')">
+            <i class="fa-solid fa-plus"></i> Tambah Baris
+          </button>
+        </div>
+
+        <div id="mobil-rows-wrap"></div>
+
+        <div id="mobil-formula-preview" class="preview-formula">Belum ada hitungan mobil</div>
+
+        <!-- Kolom Catatan Selisih (Otomatis muncul jika hitungan mobil != Target FPP) -->
+        <div id="mobil-selisih-fields" class="hidden" style="margin-top: 14px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="color: var(--rose);">Catatan Selisih (Otomatis dikirim ke Checker Chiller)</label>
+            <textarea id="mobil-catatan" class="form-control" style="height: 78px; padding: 10px 14px;" placeholder="Contoh: Kurang 12 pcs di keranjang terakhir..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-mobil')">Batal</button>
+        <button id="btn-save-mobil" class="btn btn-emerald" disabled onclick="submitMobilCheck()">
+          <i class="fa-solid fa-circle-check"></i> Selesai (Sesuai FPP)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CEK CRUMBLE / PELENGKAP & PREMIX (CHILLER & MOBIL) -->
+  <div id="modal-pelengkap" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 460px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="plg-modal-title">Cek Pelengkap</h3>
+          <span id="plg-modal-sub" style="font-size: 12px; color: var(--text-muted); font-weight: 600;"></span>
+        </div>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-pelengkap')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="calc-summary" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="calc-stat">
+            <span>Target Qty</span>
+            <strong id="plg-target-qty" style="color: var(--primary);">0 pc</strong>
+          </div>
+          <div class="calc-stat">
+            <span id="plg-std-label">Konversi Premix</span>
+            <strong id="plg-std-ctn" style="color: var(--emerald);">-</strong>
+          </div>
+        </div>
+
+        <div id="plg-premix-hint" class="hidden" style="background: var(--sky-soft); color: var(--sky); border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">
+          <i class="fa-solid fa-circle-info"></i> Konversi Otomatis Premix: 84 pc = 1 ctn &bull; 168 pc = 1 ctn &bull; 336 pc = 2 ctn
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Jumlah Karton / Pack (Tampil di Surat Jalan)</label>
+          <input type="text" id="plg-karton-inp" class="form-control" placeholder="Contoh: 1 ctn atau 2 ctn">
+        </div>
+
+        <div id="plg-mobil-toggle-wrap" class="hidden" style="margin-bottom: 14px;">
+          <label class="form-label">Status Verifikasi Mobil</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button type="button" id="btn-plg-sesuai" class="btn btn-emerald" onclick="setPelengkapMobilMode('Sesuai')">
+              <i class="fa-solid fa-circle-check"></i> Sesuai
+            </button>
+            <button type="button" id="btn-plg-selisih" class="btn btn-outline" style="color: var(--rose);" onclick="setPelengkapMobilMode('Selisih')">
+              <i class="fa-solid fa-triangle-exclamation"></i> Selisih
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" id="plg-catatan-label">Catatan (Opsional)</label>
+          <textarea id="plg-catatan-inp" class="form-control" style="height: 76px; padding: 10px 14px;" placeholder="Catatan tambahan jika ada..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-pelengkap')">Batal</button>
+        <button id="btn-save-pelengkap" class="btn btn-primary" onclick="submitPelengkapCheck()">
+          <i class="fa-solid fa-check"></i> Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KALKULATOR CEK CRUMBLE (DUS 112 / 100 + RECEKAN — MOBIL & LEADER) -->
+  <div id="modal-crumble-pcs" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="crumble-modal-title">Cek Crumble</h3>
+          <span id="crumble-modal-sub" style="font-size: 12px; color: var(--text-muted); font-weight: 600;"></span>
+        </div>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-crumble-pcs')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="calc-summary">
+          <div class="calc-stat">
+            <span>Target (PCS)</span>
+            <strong id="crumble-calc-target" style="color: var(--primary);">0</strong>
+          </div>
+          <div class="calc-stat">
+            <span>Hitungan Mobil</span>
+            <strong id="crumble-calc-total">0</strong>
+          </div>
+          <div class="calc-stat">
+            <span>Selisih</span>
+            <strong id="crumble-calc-diff">0</strong>
+          </div>
+        </div>
+
+        <div id="crumble-status-banner" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
+
+        <!-- Tombol Cepat Auto-Hitung Dus Full + Recekan -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+          <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Hitung Dus Full &amp; Recekan:</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px;" onclick="autoFillCrumbleDus(112)">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Auto 112
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px;" onclick="autoFillCrumbleDus(100)">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Auto 100
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px; color: var(--rose);" onclick="resetCrumbleDus()">
+              <i class="fa-solid fa-eraser"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="crumble-dus-box">
+          <!-- Baris 1: Dus Isi 112 -->
+          <div class="crumble-dus-row">
+            <div class="crumble-dus-info">
+              <strong>Dus Full (Isi 112)</strong>
+              <span id="crumble-sub-112">0 dus &times; 112 = 0 pcs</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" class="stepper-btn" onclick="stepCrumbleDus('dus112', -1)">&minus;</button>
+              <input type="number" id="crumble-dus-112" class="form-control stepper-inp" min="0" inputmode="numeric" value="0" oninput="recalcCrumbleModal()">
+              <button type="button" class="stepper-btn" onclick="stepCrumbleDus('dus112', 1)">+</button>
+            </div>
+          </div>
+
+          <!-- Baris 2: Dus Isi 100 -->
+          <div class="crumble-dus-row">
+            <div class="crumble-dus-info">
+              <strong>Dus Full (Isi 100)</strong>
+              <span id="crumble-sub-100">0 dus &times; 100 = 0 pcs</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" class="stepper-btn" onclick="stepCrumbleDus('dus100', -1)">&minus;</button>
+              <input type="number" id="crumble-dus-100" class="form-control stepper-inp" min="0" inputmode="numeric" value="0" oninput="recalcCrumbleModal()">
+              <button type="button" class="stepper-btn" onclick="stepCrumbleDus('dus100', 1)">+</button>
+            </div>
+          </div>
+
+          <!-- Baris 3: Recekan (PCS) -->
+          <div class="crumble-dus-row">
+            <div class="crumble-dus-info">
+              <strong>Recekan (Eceran)</strong>
+              <span>Sisa pcs di luar dus full</span>
+            </div>
+            <div class="stepper-ctrl">
+              <input type="number" id="crumble-recek" class="form-control stepper-inp" style="width: 110px;" min="0" inputmode="numeric" value="0" oninput="recalcCrumbleModal()">
+              <span style="font-size: 12px; font-weight: 800; color: var(--primary);">PCS</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="crumble-formula-preview" class="preview-formula">Belum ada hitungan</div>
+
+        <div id="crumble-selisih-fields" class="hidden" style="margin-top: 14px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="color: var(--rose);">Catatan Selisih (Otomatis dikirim ke Checker Chiller)</label>
+            <textarea id="crumble-catatan" class="form-control" style="height: 76px; padding: 10px 14px;" placeholder="Contoh: Kurang 20 pcs crumble ori..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-crumble-pcs')">Batal</button>
+        <button id="btn-save-crumble" class="btn btn-emerald" disabled onclick="submitCrumblePcsCheck()">
+          <i class="fa-solid fa-circle-check"></i> Selesai (Sesuai)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       6. MODAL LAINNYA (DRIVER, USER CRUD, GANTI PASSWORD, PROFIL, KONFIRMASI)
+       ====================================================================== -->
+  <div id="modal-driver" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-head">
+        <h3>Data Pengiriman &amp; Driver</h3>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-driver')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">No. Polisi Kendaraan</label>
+          <input type="text" id="inp-nopol" class="form-control" placeholder="Contoh: D 8421 XA">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Driver</label>
+          <input type="text" id="inp-driver" class="form-control" placeholder="Nama lengkap driver">
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. Segel</label>
+          <input type="text" id="inp-segel" class="form-control" placeholder="Nomor segel box mobil">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-driver')">Batal</button>
+        <button id="btn-save-driver" class="btn btn-primary" onclick="submitDriverInfo()">Simpan Info</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-user" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 460px;">
+      <div class="modal-head">
+        <h3 id="modal-user-title">Buat Akun Baru</h3>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-user')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="usr-id">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" id="usr-username" class="form-control" placeholder="Contoh: chiller2">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" id="usr-nama" class="form-control" placeholder="Contoh: Budi (Checker Chiller)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role Akses</label>
+          <select id="usr-role" class="form-control">
+            <option value="Chiller">Chiller (Checker Gudang Chiller)</option>
+            <option value="Mobil">Mobil (Checker Loading Mobil)</option>
+            <option value="Leader">Leader (Akses Penuh &amp; Kelola Akun)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="usr-pass-label">Password Awal (Min. 6 karakter)</label>
+          <input type="password" id="usr-password" class="form-control" placeholder="Masukkan password">
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
+          <input type="checkbox" id="usr-aktif" checked> Akun Aktif
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-user')">Batal</button>
+        <button id="btn-save-user" class="btn btn-primary" onclick="submitSaveUser()">Simpan Akun</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-password" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 420px;">
+      <div class="modal-head">
+        <h3>Ganti Password</h3>
+        <button id="btn-close-pass" class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-password')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="pass-force-note" class="hidden" style="font-size: 12.5px; color: var(--amber); font-weight: 700; margin-bottom: 12px;">
+          <i class="fa-solid fa-shield-halved"></i> Demi keamanan, silakan ganti password awal Anda terlebih dahulu.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Password Lama</label>
+          <input type="password" id="pwd-old" class="form-control" placeholder="Password saat ini">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password Baru (Min. 6 karakter)</label>
+          <input type="password" id="pwd-new" class="form-control" placeholder="Password baru">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-cancel-pass" class="btn btn-outline" onclick="closeModal('modal-password')">Batal</button>
+        <button id="btn-save-pass" class="btn btn-primary" onclick="submitChangePassword()">Simpan Password</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-profile-menu" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 360px;">
+      <div class="modal-head">
+        <h3>Profil &amp; Menu Akun</h3>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-profile-menu')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="background: var(--navy); color: #fff; padding: 16px; border-radius: 16px; margin-bottom: 4px;">
+          <strong id="pm-nama" style="font-size: 16px; display: block;">-</strong>
+          <span id="pm-role" class="badge badge-primary" style="margin-top: 6px;">-</span>
+        </div>
+        <button class="btn btn-outline btn-block leader-only hidden" onclick="closeModal('modal-profile-menu'); switchView('excel');">
+          <i class="fa-solid fa-file-excel"></i> Import FPP Excel
+        </button>
+        <button class="btn btn-outline btn-block leader-only hidden" onclick="closeModal('modal-profile-menu'); switchView('users');">
+          <i class="fa-solid fa-users-gear"></i> Manajemen Akun
+        </button>
+        <button class="btn btn-outline btn-block" onclick="closeModal('modal-profile-menu'); openChangePasswordModal(false);">
+          <i class="fa-solid fa-key"></i> Ganti Password
+        </button>
+        <button class="btn btn-rose btn-block" onclick="closeModal('modal-profile-menu'); handleLogout();">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS TOKO (KHUSUS LEADER) -->
+  <div id="modal-confirm-delete" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-head">
+        <h3 style="color: var(--rose);"><i class="fa-solid fa-triangle-exclamation"></i> Hapus FPP Toko?</h3>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeModal('modal-confirm-delete')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--text-muted);">
+          Anda yakin ingin menghapus seluruh data FPP untuk <strong id="del-toko-label" style="color: var(--text-main);">-</strong>? Aksi ini tidak dapat dibatalkan.
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal('modal-confirm-delete')">Batal</button>
+        <button id="btn-confirm-del" class="btn btn-rose" onclick="executeDeleteToko()">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU & SHARE SCREENSHOT -->
+  <div id="modal-screenshot" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-head">
+        <div>
+          <h3><i class="fa-solid fa-camera" style="color: var(--primary); margin-right: 6px;"></i> Hasil Screenshot Surat Jalan</h3>
+          <span id="ss-modal-sub" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Siap dibagikan atau diunduh</span>
+        </div>
+        <button class="icon-btn" style="width: 34px; height: 34px;" onclick="closeScreenshotModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="ss-preview-list" class="ss-preview-grid"></div>
+      </div>
+      <div class="modal-foot" style="flex-wrap: wrap;">
+        <button class="btn btn-outline btn-sm" onclick="closeScreenshotModal()">Tutup</button>
+        <button id="btn-ss-download-all" class="btn btn-outline btn-sm" onclick="downloadAllScreenshots()">
+          <i class="fa-solid fa-download"></i> Unduh Semua PNG
+        </button>
+        <button id="btn-ss-native-share" class="btn btn-primary btn-sm" onclick="triggerNativeShareNow()">
+          <i class="fa-solid fa-share-nodes"></i> Bagikan Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE OFF-SCREEN UNTUK RENDER SCREENSHOT A4 LANDSCAPE -->
+  <div id="screenshot-stage" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       7. AREA CETAK SURAT JALAN (FORMAT RESMI PDF CHOCOMORY DC BANDUNG)
+       ====================================================================== -->
+  <div id="print-area"></div>
+
+  <!-- ======================================================================
+       JAVASCRIPT CONTROLLER
+       ====================================================================== -->
+  <script>
+    /* URL BACKEND GOOGLE APPS SCRIPT (UNTUK HOSTING EKSTERNAL) */
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyk2ILPQI3wrgVjB2kQ-7K9XsXjSBfA0GdGNInSIMgKFoN-lb6WDITv6fea7DbQV6v7/exec';
+
+    /* STATE GLOBAL */
+    const STATE = {
+      token: localStorage.getItem('BSH_TOKEN') || '',
+      user: null,
+      activeView: 'dashboard',
+      activeDate: '',
+      todayStr: '',
+      tokoList: [],
+      itemList: [],
+      notifList: [],
+      kpi: {},
+      tokoFilter: 'ALL',
+      selectedTokoId: null,
+      selectedPrintIds: new Set(),
+      generatedScreenshots: [],
+      calcItemId: null,
+      mobilItemId: null,
+      mobilMode: 'Sesuai',
+      pelengkapCtx: null,
+      crumbleCtx: null,
+      excelParsedRows: [],
+      charts: { vol: null, status: null },
+      pollTimer: null,
+      lastUnreadCount: 0
+    };
+
+    /* UTILITAS AMAN */
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatNumber(n) {
+      return Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      const ico = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-circle-xmark' : (type === 'warning' ? 'fa-bell' : 'fa-circle-info'));
+      el.innerHTML = '<i class="fa-solid ' + ico + '"></i><span>' + escapeHtml(msg) + '</span>';
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4000);
+    }
+
+    function gasCall(fnName, ...args) {
+      // Mode 1: Jika dibuka langsung di dalam Google Apps Script Web App
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(res => {
+              if (res && res.ok === false && String(res.error || '').indexOf('AUTH_EXPIRED') === 0) {
+                handleSessionExpired();
+                reject(new Error(res.error));
+                return;
+              }
+              resolve(res);
+            })
+            .withFailureHandler(err => reject(err))[fnName](...args);
+        });
+      }
+
+      // Mode 2: Jika Index.html di-hosting eksternal (Vercel / Netlify / GitHub Pages / File Lokal)
+      // Menggunakan Content-Type text/plain agar lolos CORS tanpa preflight OPTIONS di GAS
+      return fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: fnName, args: args }),
+        redirect: 'follow'
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Gagal terhubung ke server (HTTP ' + response.status + ').');
+          }
+          return response.json();
+        })
+        .then(res => {
+          if (res && res.ok === false && String(res.error || '').indexOf('AUTH_EXPIRED') === 0) {
+            handleSessionExpired();
+            throw new Error(res.error);
+          }
+          return res;
+        });
+    }
+
+    /* TEMA TERANG / GELAP */
+    function initTheme() {
+      const saved = localStorage.getItem('BSH_THEME') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+      updateThemeIcons(saved);
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('BSH_THEME', next);
+      updateThemeIcons(next);
+    }
+    function updateThemeIcons(theme) {
+      const cls = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      const i1 = document.getElementById('login-theme-ico');
+      const i2 = document.getElementById('app-theme-ico');
+      if (i1) i1.className = cls;
+      if (i2) i2.className = cls;
+    }
+
+    /* LOGIN & SESI */
+    function checkCaps(e) {
+      const warn = document.getElementById('caps-warn');
+      if (e.getModifierState && e.getModifierState('CapsLock')) warn.classList.remove('hidden');
+      else warn.classList.add('hidden');
+    }
+
+    function togglePassVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login-submit');
+      const user = document.getElementById('login-user').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
+      try {
+        const res = await gasCall('apiLogin', user, pass);
+        if (!res.ok) {
+          showToast(res.error || 'Login gagal', 'error');
+          return;
+        }
+        STATE.token = res.token;
+        STATE.user = res.user;
+        localStorage.setItem('BSH_TOKEN', res.token);
+        enterApp();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem';
+      }
+    }
+
+    async function bootstrapAuth() {
+      initTheme();
+      if (!STATE.token) return;
+      try {
+        const res = await gasCall('apiVerifySession', STATE.token);
+        if (res.ok && res.user) {
+          STATE.user = res.user;
+          enterApp();
+        } else {
+          localStorage.removeItem('BSH_TOKEN');
+          STATE.token = '';
+        }
+      } catch (e) {
+        localStorage.removeItem('BSH_TOKEN');
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const u = STATE.user;
+      document.getElementById('user-avatar').textContent = (u.nama || 'U').charAt(0).toUpperCase();
+      document.getElementById('user-name-label').textContent = u.nama;
+      document.getElementById('user-role-label').textContent = u.role;
+      document.getElementById('pm-nama').textContent = u.nama;
+      document.getElementById('pm-role').textContent = 'Role: ' + u.role;
+      document.getElementById('dash-greeting').textContent = 'Halo, ' + u.nama.split(' ')[0] + '!';
+
+      document.querySelectorAll('.leader-only').forEach(el => {
+        if (u.role === 'Leader') el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      const picker = document.getElementById('leader-date-picker');
+      const fixedLbl = document.getElementById('fixed-date-label');
+      if (u.role === 'Leader') {
+        picker.classList.remove('hidden');
+        fixedLbl.classList.add('hidden');
+      } else {
+        picker.classList.add('hidden');
+        fixedLbl.classList.remove('hidden');
+      }
+
+      if (u.mustChangePassword) {
+        openChangePasswordModal(true);
+      }
+
+      refreshWorkspace(false);
+      startNotificationPolling();
+    }
+
+    function handleSessionExpired() {
+      stopNotificationPolling();
+      localStorage.removeItem('BSH_TOKEN');
+      STATE.token = '';
+      STATE.user = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      showToast('Sesi berakhir. Silakan login kembali.', 'warning');
+    }
+
+    async function handleLogout() {
+      stopNotificationPolling();
+      try { await gasCall('apiLogout', STATE.token); } catch (e) {}
+      localStorage.removeItem('BSH_TOKEN');
+      STATE.token = '';
+      STATE.user = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('login-pass').value = '';
+    }
+
+    /* NAVIGASI & WORKSPACE */
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+
+    function switchView(viewName) {
+      if ((viewName === 'excel' || viewName === 'users') && STATE.user.role !== 'Leader') {
+        showToast('Akses ditolak. Menu khusus Leader.', 'error');
+        return;
+      }
+      STATE.activeView = viewName;
+      ['dashboard', 'toko', 'excel', 'users'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-item, .dock-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      const titles = {
+        dashboard: ['Dashboard', 'Ringkasan Progres Dual-Check'],
+        toko: ['Cek Kiriman Toko', 'Pilih Toko & Verifikasi Trolley'],
+        excel: ['Import FPP Excel', 'Pendataan FPP Per Tanggal (Leader)'],
+        users: ['Manajemen Akun', 'Kelola Akun Leader, Chiller & Mobil']
+      };
+      document.getElementById('topbar-title').textContent = titles[viewName][0];
+      document.getElementById('topbar-sub').textContent = titles[viewName][1];
+
+      if (viewName === 'toko') {
+        if (!STATE.selectedTokoId) {
+          document.getElementById('toko-list-panel').classList.remove('hidden');
+          document.getElementById('toko-detail-panel').classList.add('hidden');
+        }
+        renderTokoGrid();
+      } else if (viewName === 'users') {
+        loadUsersList();
+      }
+    }
+
+    function handleCenterFab() {
+      STATE.selectedTokoId = null;
+      switchView('toko');
+    }
+
+    function onLeaderDateChange(val) {
+      STATE.activeDate = val;
+      STATE.selectedTokoId = null;
+      STATE.selectedPrintIds.clear();
+      refreshWorkspace(true);
+    }
+
+    async function refreshWorkspace(showFeedback) {
+      const ico = document.getElementById('sync-ico');
+      if (ico) ico.classList.add('fa-spin');
+      try {
+        const res = await gasCall('apiGetWorkspaceData', STATE.token, STATE.activeDate);
+        if (!res.ok) {
+          showToast(res.error || 'Gagal memuat data', 'error');
+          return;
+        }
+        STATE.todayStr = res.todayStr;
+        STATE.activeDate = res.activeDate;
+        STATE.tokoList = res.tokoList || [];
+        STATE.itemList = res.itemList || [];
+        STATE.notifList = res.notifList || [];
+        STATE.kpi = res.kpi || {};
+
+        // Bersihkan pilihan checkbox print yang sudah tidak ada di daftar tanggal aktif
+        const validIds = new Set(STATE.tokoList.map(t => t.id));
+        Array.from(STATE.selectedPrintIds).forEach(id => {
+          if (!validIds.has(id)) STATE.selectedPrintIds.delete(id);
+        });
+
+        document.getElementById('leader-date-picker').value = STATE.activeDate;
+        document.getElementById('fixed-date-label').textContent = 'Hari Ini: ' + STATE.activeDate;
+        document.getElementById('footer-sync-time').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
+
+        renderDashboard();
+        renderTokoGrid();
+        if (STATE.selectedTokoId) renderTokoDetail(STATE.selectedTokoId);
+        renderNotifications(false);
+
+        if (showFeedback) showToast('Data diperbarui (' + STATE.activeDate + ')', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        if (ico) ico.classList.remove('fa-spin');
+      }
+    }
+
+    /* ========================================================================
+       DASHBOARD & GRAFIK
+       ======================================================================== */
+    function renderDashboard() {
+      const k = STATE.kpi;
+      const pct = k.pctProgress || 0;
+      const circ = 263.89;
+      const offset = circ - (pct / 100) * circ;
+      document.getElementById('ring-progress-circle').style.strokeDashoffset = offset;
+      document.getElementById('kpi-pct-text').textContent = pct + '%';
+      document.getElementById('dash-progress-sub').textContent =
+        (k.itemsMobilOk || 0) + ' dari ' + (k.totalItems || 0) + ' item selesai verifikasi mobil (' + STATE.activeDate + ').';
+
+      document.getElementById('kpi-toko').textContent = (k.tokoSelesai || 0) + ' / ' + (k.totalToko || 0);
+      document.getElementById('kpi-chiller').textContent = (k.itemsChillerOk || 0) + ' / ' + (k.totalItems || 0);
+      document.getElementById('kpi-qty').textContent = formatNumber(k.totalTargetQty || 0);
+      document.getElementById('kpi-selisih').textContent = k.itemsSelisih || 0;
+
+      const sortedToko = [...STATE.tokoList].sort((a, b) => b.totalTargetQty - a.totalTargetQty).slice(0, 8);
+      const ctxVol = document.getElementById('chart-volume').getContext('2d');
+      if (STATE.charts.vol) STATE.charts.vol.destroy();
+      STATE.charts.vol = new Chart(ctxVol, {
+        type: 'bar',
+        data: {
+          labels: sortedToko.map(t => t.tujuanToko.length > 14 ? t.tujuanToko.slice(0, 14) + '..' : t.tujuanToko),
+          datasets: [{
+            label: 'Target PCS/BOX',
+            data: sortedToko.map(t => t.totalTargetQty),
+            backgroundColor: '#5B5CE6',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.15)' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      const belum = Math.max(0, (k.totalItems || 0) - (k.itemsChillerOk || 0));
+      const chillerOnly = Math.max(0, (k.itemsChillerOk || 0) - (k.itemsMobilOk || 0) - (k.itemsSelisih || 0));
+      const ctxSt = document.getElementById('chart-status').getContext('2d');
+      if (STATE.charts.status) STATE.charts.status.destroy();
+      STATE.charts.status = new Chart(ctxSt, {
+        type: 'doughnut',
+        data: {
+          labels: ['Selesai Mobil', 'Siap di Chiller', 'Selisih', 'Belum Dicek'],
+          datasets: [{
+            data: [k.itemsMobilOk || 0, chillerOnly, k.itemsSelisih || 0, belum],
+            backgroundColor: ['#10B981', '#5B5CE6', '#EF4444', '#CBD5E1'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '68%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    /* ========================================================================
+       GRID TOKO, CHECKBOX PILIH CETAK PDF & DETAIL ITEM
+       ======================================================================== */
+    function setTokoFilter(filter, btn) {
+      STATE.tokoFilter = filter;
+      document.querySelectorAll('#toko-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTokoGrid();
+    }
+
+    function getFilteredTokoList() {
+      const q = (document.getElementById('toko-search').value || '').toLowerCase();
+      return STATE.tokoList.filter(t => {
+        const matchQ = !q || t.tujuanToko.toLowerCase().includes(q) || t.noFpp.toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (STATE.tokoFilter === 'BELUM') return t.statusChiller === 'Belum';
+        if (STATE.tokoFilter === 'CHILLER_OK') return t.statusChiller === 'OK' && t.statusMobil !== 'Sesuai';
+        if (STATE.tokoFilter === 'SELISIH') return t.statusMobil === 'Selisih' || t.selisihCount > 0;
+        if (STATE.tokoFilter === 'SELESAI') return t.statusMobil === 'Sesuai';
+        return true;
+      });
+    }
+
+    function updatePrintSelectBar() {
+      const visible = getFilteredTokoList();
+      const count = STATE.selectedPrintIds.size;
+      const badge = document.getElementById('print-selected-badge');
+      const btnPrint = document.getElementById('btn-print-selected');
+      const btnShare = document.getElementById('btn-share-selected');
+      const btnClear = document.getElementById('btn-clear-print-sel');
+      const chkAll = document.getElementById('chk-select-all-print');
+
+      badge.textContent = count + ' dipilih';
+      btnPrint.disabled = (count === 0);
+      if (btnShare) btnShare.disabled = (count === 0);
+      btnClear.classList.toggle('hidden', count === 0);
+
+      const allVisibleSelected = visible.length > 0 && visible.every(t => STATE.selectedPrintIds.has(t.id));
+      chkAll.checked = allVisibleSelected;
+    }
+
+    function toggleTokoPrintCheckbox(kirimanId, isChecked) {
+      if (isChecked) STATE.selectedPrintIds.add(kirimanId);
+      else STATE.selectedPrintIds.delete(kirimanId);
+      renderTokoGrid();
+    }
+
+    function toggleSelectAllPrint(isChecked) {
+      const visible = getFilteredTokoList();
+      visible.forEach(t => {
+        if (isChecked) STATE.selectedPrintIds.add(t.id);
+        else STATE.selectedPrintIds.delete(t.id);
+      });
+      renderTokoGrid();
+    }
+
+    function clearPrintSelection() {
+      STATE.selectedPrintIds.clear();
+      renderTokoGrid();
+    }
+
+    function renderTokoGrid() {
+      const container = document.getElementById('toko-grid');
+      const list = getFilteredTokoList();
+      updatePrintSelectBar();
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="card" style="grid-column: 1/-1; text-align: center; padding: 42px 20px; color: var(--text-muted);"><i class="fa-solid fa-box-open" style="font-size: 32px; margin-bottom: 10px;"></i><p style="font-weight: 700;">Tidak ada data kiriman toko untuk tanggal ' + escapeHtml(STATE.activeDate) + '.</p></div>';
+        return;
+      }
+
+      container.innerHTML = list.map(t => {
+        const pct = t.totalItem > 0 ? Math.round((t.mobilOk / t.totalItem) * 100) : 0;
+        const pctChiller = t.totalItem > 0 ? Math.round((t.chillerOk / t.totalItem) * 100) : 0;
+        const isSelisih = t.statusMobil === 'Selisih';
+        const isDone = t.statusMobil === 'Sesuai';
+        const isChecked = STATE.selectedPrintIds.has(t.id);
+
+        const chBadge = t.statusChiller === 'OK'
+          ? '<span class="badge badge-sky"><i class="fa-solid fa-snowflake"></i> Chiller OK</span>'
+          : '<span class="badge badge-muted">Chiller ' + t.chillerOk + '/' + t.totalItem + '</span>';
+
+        const mbBadge = isDone
+          ? '<span class="badge badge-emerald"><i class="fa-solid fa-check-double"></i> Selesai</span>'
+          : (isSelisih ? '<span class="badge badge-rose"><i class="fa-solid fa-triangle-exclamation"></i> Selisih!</span>'
+          : '<span class="badge badge-amber">Mobil ' + t.mobilOk + '/' + t.totalItem + '</span>');
+
+        return `
+          <div class="toko-card ${isSelisih ? 'has-selisih' : ''} ${isChecked ? 'is-checked' : ''}" onclick="openTokoDetail('${escapeHtml(t.id)}')">
+            <div class="toko-card-head">
+              <div class="toko-head-left">
+                <input type="checkbox" class="custom-chk" style="margin-top: 3px;"
+                  ${isChecked ? 'checked' : ''}
+                  onclick="event.stopPropagation()"
+                  onchange="toggleTokoPrintCheckbox('${escapeHtml(t.id)}', this.checked)"
+                  title="Centang untuk cetak PDF">
+                <div>
+                  <div class="toko-title">${escapeHtml(t.tujuanToko)}</div>
+                  <div class="toko-fpp">${escapeHtml(t.noFpp)} &bull; ${formatNumber(t.totalTargetQty)} PCS/BOX</div>
+                </div>
+              </div>
+              <span class="badge ${t.jenis === 'RETAIN QC' ? 'badge-amber' : 'badge-primary'}">${escapeHtml(t.jenis)}</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">${chBadge} ${mbBadge}</div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-bottom: 5px;">
+                <span>Progres Loading (${pct}%)</span>
+                <span>Chiller ${pctChiller}%</span>
+              </div>
+              <div class="prog-bar">
+                <div class="prog-fill ${isDone ? 'done' : (isSelisih ? 'err' : '')}" style="width: ${Math.max(pct, pctChiller > 0 ? 12 : 0)}%;"></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openTokoDetail(kirimanId) {
+      STATE.selectedTokoId = kirimanId;
+      document.getElementById('toko-list-panel').classList.add('hidden');
+      document.getElementById('toko-detail-panel').classList.remove('hidden');
+      renderTokoDetail(kirimanId);
+    }
+
+    function closeTokoDetail() {
+      STATE.selectedTokoId = null;
+      document.getElementById('toko-detail-panel').classList.add('hidden');
+      document.getElementById('toko-list-panel').classList.remove('hidden');
+      renderTokoGrid();
+    }
+
+    function renderTokoDetail(kirimanId) {
+      const toko = STATE.tokoList.find(t => t.id === kirimanId);
+      if (!toko) { closeTokoDetail(); return; }
+      const items = STATE.itemList.filter(it => it.kirimanId === kirimanId);
+
+      document.getElementById('detail-toko-name').textContent = toko.tujuanToko;
+      const jenisEl = document.getElementById('detail-toko-jenis');
+      jenisEl.textContent = toko.jenis;
+      jenisEl.className = 'badge ' + (toko.jenis === 'RETAIN QC' ? 'badge-amber' : 'badge-primary');
+      document.getElementById('detail-toko-meta').textContent =
+        'No. FPP: ' + toko.noFpp + ' • Tanggal FPP: ' + toko.tanggalFpp + ' • Dibuat: ' + (toko.dibuatOleh || '-');
+
+      const canEditDriver = (STATE.user.role === 'Leader' || STATE.user.role === 'Mobil');
+      document.getElementById('btn-edit-driver').classList.toggle('hidden', !canEditDriver);
+
+      document.getElementById('detail-driver-bar').innerHTML = `
+        <span><i class="fa-solid fa-truck"></i> No. Pol: <strong>${escapeHtml(toko.noPolisi || '-')}</strong></span>
+        <span><i class="fa-solid fa-user-tie"></i> Driver: <strong>${escapeHtml(toko.driver || '-')}</strong></span>
+        <span><i class="fa-solid fa-lock"></i> No. Segel: <strong>${escapeHtml(toko.noSegel || '-')}</strong></span>
+      `;
+
+      const role = STATE.user.role;
+      const tbody = document.getElementById('detail-items-tbody');
+      const mobileList = document.getElementById('detail-items-mobile');
+
+      tbody.innerHTML = items.map((it, idx) => {
+        const kartonInfo = Number(it.isiPerKarton) > 1
+          ? (Math.floor(Number(it.targetQty) / Number(it.isiPerKarton)) + ' KARTON (isi ' + it.isiPerKarton + ')')
+          : (formatNumber(it.targetQty) + ' ' + it.satuan);
+
+        const chBadge = it.statusChiller === 'OK'
+          ? '<span class="badge badge-sky"><i class="fa-solid fa-check"></i> OK (' + formatNumber(it.totalChiller) + ')</span>'
+          : (it.statusChiller === 'Belum' ? '<span class="badge badge-muted">Belum</span>'
+          : '<span class="badge badge-amber">' + escapeHtml(it.statusChiller) + ' (' + formatNumber(it.totalChiller) + ')</span>');
+
+        const mbBadge = it.statusMobil === 'Sesuai'
+          ? '<span class="badge badge-emerald"><i class="fa-solid fa-check-double"></i> Sesuai (' + formatNumber(it.totalMobil) + ')</span>'
+          : (it.statusMobil === 'Selisih'
+            ? '<span class="badge badge-rose"><i class="fa-solid fa-triangle-exclamation"></i> Selisih (' + formatNumber(it.totalMobil) + ')</span>'
+            : '<span class="badge badge-muted">Menunggu</span>');
+
+        let aksiBtns = '';
+        if (role === 'Chiller' || role === 'Leader') {
+          aksiBtns += `<button class="btn btn-primary btn-sm" onclick="openChillerCalculator('${escapeHtml(it.id)}')"><i class="fa-solid fa-calculator"></i> Chiller</button> `;
+        }
+        if (role === 'Mobil' || role === 'Leader') {
+          aksiBtns += `<button class="btn btn-emerald btn-sm" onclick="openMobilCalculator('${escapeHtml(it.id)}')"><i class="fa-solid fa-truck-ramp-box"></i> Cek Mobil</button>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td>
+              <div style="font-weight: 800;">${escapeHtml(it.namaItem)}</div>
+              <div style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(it.sku)}</div>
+              ${it.catatanMobil ? `<div style="font-size: 11.5px; color: ${it.statusMobil === 'Selisih' ? 'var(--rose)' : 'var(--emerald)'}; font-weight: 600; margin-top: 3px;"><i class="fa-solid fa-comment-dots"></i> ${escapeHtml(it.catatanMobil)}</div>` : ''}
+            </td>
+            <td style="white-space: nowrap;">${escapeHtml(it.ed)}</td>
+            <td>
+              <div style="font-weight: 800; color: var(--primary);">${formatNumber(it.targetQty)} ${escapeHtml(it.satuan)}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(kartonInfo)}</div>
+            </td>
+            <td style="font-weight: 800; color: var(--primary);">${escapeHtml(it.formatKeranjang || '-')}</td>
+            <td>${chBadge}</td>
+            <td>${mbBadge}</td>
+            <td style="text-align: right; white-space: nowrap;">${aksiBtns}</td>
+          </tr>`;
+      }).join('');
+
+      mobileList.innerHTML = items.map((it, idx) => {
+        const isSelisih = it.statusMobil === 'Selisih';
+        const chBadge = it.statusChiller === 'OK'
+          ? '<span class="badge badge-sky"><i class="fa-solid fa-snowflake"></i> Chiller OK</span>'
+          : '<span class="badge badge-amber">Chiller: ' + escapeHtml(it.statusChiller) + ' (' + formatNumber(it.totalChiller) + ')</span>';
+        const mbBadge = it.statusMobil === 'Sesuai'
+          ? '<span class="badge badge-emerald"><i class="fa-solid fa-check-double"></i> Mobil Sesuai</span>'
+          : (isSelisih ? '<span class="badge badge-rose"><i class="fa-solid fa-triangle-exclamation"></i> Selisih!</span>' : '<span class="badge badge-muted">Mobil: Menunggu</span>');
+
+        let mBtns = '';
+        if (role === 'Chiller' || role === 'Leader') {
+          mBtns += `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="openChillerCalculator('${escapeHtml(it.id)}')"><i class="fa-solid fa-calculator"></i> Hitung T/K</button>`;
+        }
+        if (role === 'Mobil' || role === 'Leader') {
+          mBtns += `<button class="btn btn-emerald btn-sm" style="flex:1;" onclick="openMobilCalculator('${escapeHtml(it.id)}')"><i class="fa-solid fa-truck-ramp-box"></i> Cek Mobil</button>`;
+        }
+
+        return `
+          <div class="mobile-item-card ${isSelisih ? 'selisih' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-size: 14px; font-weight: 800;">${idx + 1}. ${escapeHtml(it.namaItem)}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(it.sku)} &bull; ED: ${escapeHtml(it.ed)}</div>
+              </div>
+              <span class="badge badge-primary">${formatNumber(it.targetQty)} ${escapeHtml(it.satuan)}</span>
+            </div>
+            <div style="font-size: 12.5px; font-weight: 800; color: var(--primary); background: var(--primary-soft); padding: 7px 10px; border-radius: 10px;">
+              Trolley/Keranjang: ${escapeHtml(it.formatKeranjang || 'Belum dihitung')}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${chBadge} ${mbBadge}</div>
+            ${it.catatanMobil ? `<div style="font-size: 12px; color: ${isSelisih ? 'var(--rose)' : 'var(--text-muted)'}; font-weight: 700;"><i class="fa-solid fa-comment-dots"></i> ${escapeHtml(it.catatanMobil)}</div>` : ''}
+            <div style="display:flex; gap:8px; margin-top:4px;">${mBtns}</div>
+          </div>`;
+      }).join('');
+
+      // Rekap Crumble & Pelengkap (Cek PCS khusus Mobil untuk Crumble, Dual-Check khusus Premix)
+      const crumbleMap = computeCrumbleSummary(items);
+      const crumbleWrap = document.getElementById('detail-crumble-list');
+      const premixWrap = document.getElementById('detail-premix-list');
+      const premixBadge = document.getElementById('detail-premix-badge');
+      const keys = Object.keys(crumbleMap).sort();
+      const plgCheckMap = getPelengkapCheckMap(toko);
+
+      if (keys.length === 0) {
+        crumbleWrap.innerHTML = '<span style="font-size: 13px; color: var(--text-muted);">Tidak ada pelengkap/crumble untuk pengiriman ini.</span>';
+        premixWrap.innerHTML = '';
+        premixWrap.classList.add('hidden');
+        premixBadge.classList.add('hidden');
+      } else {
+        const normalKeys = keys.filter(k => !isPremixName(k));
+        const premixKeys = keys.filter(k => isPremixName(k));
+
+        // 1. Render Crumble & Pelengkap Biasa (Cek PCS Khusus Akun Mobil)
+        if (normalKeys.length === 0) {
+          crumbleWrap.innerHTML = '';
+        } else {
+          crumbleWrap.innerHTML = normalKeys.map(k => {
+            const qtyPc = crumbleMap[k];
+            const st = plgCheckMap[k] || {};
+            const mbStatus = st.statusMobil || 'Menunggu';
+            const isSelisih = mbStatus === 'Selisih';
+            const mbBadge = mbStatus === 'Sesuai'
+              ? '<span class="badge badge-emerald"><i class="fa-solid fa-check-double"></i> Mobil Sesuai</span>'
+              : (isSelisih
+                ? '<span class="badge badge-rose"><i class="fa-solid fa-triangle-exclamation"></i> Selisih (' + formatNumber(st.totalMobil || 0) + ' pcs)</span>'
+                : '<span class="badge badge-muted">Mobil: Menunggu</span>');
+
+            const mobilBtn = (role === 'Mobil' || role === 'Leader')
+              ? `<button class="btn btn-emerald btn-sm" onclick="openCrumblePcsModal('${escapeHtml(toko.id)}', '${escapeHtml(k)}', ${qtyPc})"><i class="fa-solid fa-boxes-stacked"></i> Cek Crumble</button>`
+              : '';
+
+            return `
+            <div style="background: ${isSelisih ? 'var(--rose-soft)' : 'var(--bg-surface-2)'}; border: 1.5px solid ${isSelisih ? 'var(--rose)' : 'var(--border-color)'}; padding: 12px 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 240px; flex: 1 1 250px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <strong style="font-size: 13px;">${escapeHtml(k)}</strong>
+                <span class="badge badge-primary">${formatNumber(qtyPc)} pcs</span>
+              </div>
+              ${st.jumlahKarton ? `<div style="font-size: 12px; font-weight: 700; color: var(--primary);">Hitungan: ${escapeHtml(st.jumlahKarton)}</div>` : ''}
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                ${mbBadge}
+                ${mobilBtn}
+              </div>
+              ${st.catatan && isSelisih ? `<div style="font-size: 11.5px; color: var(--rose); font-weight: 600;"><i class="fa-solid fa-comment-dots"></i> ${escapeHtml(st.catatan)}</div>` : ''}
+            </div>`;
+          }).join('');
+        }
+
+        // 2. Render Khusus Premix (Dengan Checker Chiller & Mobil)
+        if (premixKeys.length === 0) {
+          premixWrap.innerHTML = '';
+          premixWrap.classList.add('hidden');
+          premixBadge.classList.add('hidden');
+        } else {
+          premixWrap.classList.remove('hidden');
+          premixBadge.classList.remove('hidden');
+          premixWrap.innerHTML = premixKeys.map(k => {
+            const qtyPc = crumbleMap[k];
+            const autoCtn = computePremixKarton(qtyPc) + ' ctn';
+            const st = plgCheckMap[k] || {};
+            const displayCtn = st.jumlahKarton || autoCtn;
+            const chStatus = st.statusChiller || 'Belum';
+            const mbStatus = st.statusMobil || 'Menunggu';
+            const isSelisih = mbStatus === 'Selisih';
+
+            const chBadge = chStatus === 'OK'
+              ? '<span class="badge badge-sky"><i class="fa-solid fa-snowflake"></i> Chiller OK</span>'
+              : '<span class="badge badge-muted">Chiller: Belum</span>';
+            const mbBadge = mbStatus === 'Sesuai'
+              ? '<span class="badge badge-emerald"><i class="fa-solid fa-check-double"></i> Mobil Sesuai</span>'
+              : (isSelisih
+                ? '<span class="badge badge-rose"><i class="fa-solid fa-triangle-exclamation"></i> Selisih!</span>'
+                : '<span class="badge badge-muted">Mobil: Menunggu</span>');
+
+            let plgBtns = '';
+            if (role === 'Chiller' || role === 'Leader') {
+              plgBtns += `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="openPelengkapModal('${escapeHtml(toko.id)}', '${escapeHtml(k)}', ${qtyPc}, 'chiller')"><i class="fa-solid fa-snowflake"></i> Cek Chiller</button>`;
+            }
+            if (role === 'Mobil' || role === 'Leader') {
+              plgBtns += `<button class="btn btn-emerald btn-sm" style="flex:1;" onclick="openPelengkapModal('${escapeHtml(toko.id)}', '${escapeHtml(k)}', ${qtyPc}, 'mobil')"><i class="fa-solid fa-truck-ramp-box"></i> Cek Mobil</button>`;
+            }
+
+            return `
+              <div style="background: ${isSelisih ? 'var(--rose-soft)' : 'var(--bg-surface-2)'}; border: 1.5px solid ${isSelisih ? 'var(--rose)' : 'var(--border-color)'}; padding: 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                  <div>
+                    <strong style="font-size: 13.5px; display: block;">${escapeHtml(k)}</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">
+                      Target: <strong>${formatNumber(qtyPc)} pc</strong> &bull; <span style="color: var(--primary);">Auto ${escapeHtml(autoCtn)}</span>
+                    </span>
+                  </div>
+                  <span class="badge badge-primary">${escapeHtml(displayCtn)}</span>
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">${chBadge} ${mbBadge}</div>
+                ${st.catatan ? `<div style="font-size: 11.5px; color: ${isSelisih ? 'var(--rose)' : 'var(--text-muted)'}; font-weight: 600;"><i class="fa-solid fa-comment-dots"></i> ${escapeHtml(st.catatan)}</div>` : ''}
+                <div style="display: flex; gap: 8px; margin-top: auto;">${plgBtns}</div>
+              </div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function isPremixName(name) {
+      return String(name || '').toLowerCase().indexOf('premix') !== -1;
+    }
+
+    /**
+     * Aturan konversi Premix: 1 ctn maksimal 168 pcs
+     * (84 pcs = 1 ctn, 168 pcs = 1 ctn, 336 pcs = 2 ctn)
+     */
+    function computePremixKarton(qtyPc) {
+      const n = Number(qtyPc || 0);
+      if (n <= 0) return 0;
+      return Math.ceil(n / 168);
+    }
+
+    function getPelengkapCheckMap(toko) {
+      if (!toko || !toko.pelengkapCheckJson) return {};
+      try {
+        return JSON.parse(toko.pelengkapCheckJson || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    /**
+     * Mengambil nama singkat varian produk agar Crumble tampil terpisah per varian
+     * (contoh: Crumble Ori Pack (Original) vs Crumble Ori Pack (Matcha)).
+     */
+    function getShortVariantLabel(namaItem) {
+      const upper = String(namaItem || '').trim().toUpperCase();
+      if (upper.indexOf('ORIGINAL') !== -1) return 'Original';
+      if (upper.indexOf('COOKIES') !== -1 || upper.indexOf('CNC') !== -1) return 'CnC';
+      if (upper.indexOf('SNOW MOUNTAIN') !== -1) return 'SM Matcha';
+      if (upper.indexOf('MATCHA') !== -1) return 'Matcha';
+      if (upper.indexOf('DUBAI') !== -1) return 'Dubai';
+      return String(namaItem || '').replace(/^TIRAMISUSU\s+/i, '').trim();
+    }
+
+    function computeCrumbleSummary(items) {
+      const map = {};
+      items.forEach(it => {
+        if (!it.pelengkap) return;
+        const variant = getShortVariantLabel(it.namaItem);
+        const parts = String(it.pelengkap).split('|');
+        parts.forEach(p => {
+          const baseName = p.trim();
+          if (!baseName) return;
+          // Pisahkan Crumble per varian produknya; Premix & pelengkap spesifik lain tetap memakai nama aslinya
+          const isCrumble = baseName.toLowerCase().indexOf('crumble') !== -1;
+          const displayKey = (isCrumble && variant) ? (baseName + ' (' + variant + ')') : baseName;
+          map[displayKey] = (map[displayKey] || 0) + Number(it.targetQty || 0);
+        });
+      });
+      return map;
+    }
+
+    /* ========================================================================
+       KALKULATOR TROLLEY (T) & KERANJANG (K) — CHECKER CHILLER
+       ======================================================================== */
+    function openChillerCalculator(itemId) {
+      const it = STATE.itemList.find(x => x.id === itemId);
+      if (!it) return;
+      STATE.calcItemId = itemId;
+
+      document.getElementById('calc-item-title').textContent = it.namaItem;
+      document.getElementById('calc-item-sub').textContent = it.tujuanToko + ' • ' + it.sku;
+      document.getElementById('calc-target').textContent = formatNumber(it.targetQty);
+
+      const wrap = document.getElementById('trolley-rows-wrap');
+      wrap.innerHTML = '';
+
+      let parsed = [];
+      try { parsed = JSON.parse(it.rincianChillerJson || '[]'); } catch (e) { parsed = []; }
+      if (parsed.length === 0) {
+        addTrolleyRow('', 'T');
+      } else {
+        parsed.forEach(r => addTrolleyRow(r.qty, r.unit || 'T'));
+      }
+      recalcTrolleyModal();
+      document.getElementById('modal-chiller').classList.remove('hidden');
+    }
+
+    function addTrolleyRow(qtyVal, unitVal) {
+      const wrap = document.getElementById('trolley-rows-wrap');
+      const idx = wrap.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'trolley-row';
+      row.innerHTML = `
+        <span class="trolley-idx">#${idx}</span>
+        <input type="number" class="form-control trolley-qty-inp" min="0" inputmode="numeric" placeholder="Qty (misal 192)" value="${qtyVal !== '' ? qtyVal : ''}" oninput="recalcTrolleyModal()">
+        <div class="unit-toggle" data-unit="${unitVal === 'K' ? 'K' : 'T'}">
+          <button type="button" class="unit-btn ${unitVal !== 'K' ? 'active' : ''}" onclick="setRowUnit(this, 'T')">T</button>
+          <button type="button" class="unit-btn ${unitVal === 'K' ? 'active' : ''}" onclick="setRowUnit(this, 'K')">K</button>
+        </div>
+        <button type="button" class="icon-btn" style="width: 40px; height: 44px; color: var(--rose); flex-shrink:0;" onclick="removeTrolleyRow(this)">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      `;
+      wrap.appendChild(row);
+      recalcTrolleyModal();
+    }
+
+    function setRowUnit(btn, unit) {
+      const toggle = btn.parentElement;
+      toggle.dataset.unit = unit;
+      toggle.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      recalcTrolleyModal();
+    }
+
+    function removeTrolleyRow(btn) {
+      const wrap = document.getElementById('trolley-rows-wrap');
+      btn.parentElement.remove();
+      if (wrap.children.length === 0) addTrolleyRow('', 'T');
+      Array.from(wrap.children).forEach((el, i) => {
+        el.querySelector('.trolley-idx').textContent = '#' + (i + 1);
+      });
+      recalcTrolleyModal();
+    }
+
+    function collectTrolleyRows() {
+      const rows = [];
+      document.querySelectorAll('#trolley-rows-wrap .trolley-row').forEach(el => {
+        const qty = Math.max(0, Math.floor(Number(el.querySelector('.trolley-qty-inp').value) || 0));
+        const unit = el.querySelector('.unit-toggle').dataset.unit || 'T';
+        if (qty > 0) rows.push({ qty, unit });
+      });
+      return rows;
+    }
+
+    function recalcTrolleyModal() {
+      const it = STATE.itemList.find(x => x.id === STATE.calcItemId);
+      if (!it) return;
+      const target = Number(it.targetQty || 0);
+      const rows = collectTrolleyRows();
+      const total = rows.reduce((s, r) => s + r.qty, 0);
+      const diff = total - target;
+
+      document.getElementById('calc-total').textContent = formatNumber(total);
+      const diffEl = document.getElementById('calc-diff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + formatNumber(diff);
+      diffEl.style.color = diff === 0 ? 'var(--emerald)' : (diff < 0 ? 'var(--amber)' : 'var(--rose)');
+
+      const banner = document.getElementById('calc-status-banner');
+      if (total === 0) {
+        banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
+        banner.innerHTML = 'Masukkan jumlah per Trolley (T) atau Keranjang (K)';
+      } else if (diff === 0) {
+        banner.style.background = 'var(--emerald-soft)'; banner.style.color = 'var(--emerald)';
+        banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> SESUAI TARGET FPP! Siap muat ke mobil.';
+      } else if (diff < 0) {
+        banner.style.background = 'var(--amber-soft)'; banner.style.color = 'var(--amber)';
+        banner.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> KURANG ' + formatNumber(Math.abs(diff)) + ' ' + escapeHtml(it.satuan) + ' lagi.';
+      } else {
+        banner.style.background = 'var(--rose-soft)'; banner.style.color = 'var(--rose)';
+        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> KELEBIHAN +' + formatNumber(diff) + ' ' + escapeHtml(it.satuan) + ' dari FPP!';
+      }
+
+      const formula = rows.map(r => r.qty + ' ' + r.unit).join(' + ');
+      document.getElementById('calc-formula-preview').textContent = formula || 'Belum ada input';
+    }
+
+    async function submitChillerCheck() {
+      const btn = document.getElementById('btn-save-chiller');
+      const rincian = collectTrolleyRows();
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const res = await gasCall('apiSaveChillerCheck', STATE.token, {
+          itemId: STATE.calcItemId,
+          rincian: rincian
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-chiller');
+        showToast('Hitungan Chiller tersimpan (' + (res.formatKeranjang || '0') + ')', 'success');
+        await refreshWorkspace(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Simpan Hitungan Chiller';
+      }
+    }
+
+    /* ========================================================================
+       KALKULATOR HITUNG ULANG — CHECKER MOBIL
+       (Otomatis kunci tombol Selesai kecuali totalMobil === targetQty)
+       ======================================================================== */
+    function openMobilCalculator(itemId) {
+      const it = STATE.itemList.find(x => x.id === itemId);
+      if (!it) return;
+      STATE.mobilItemId = itemId;
+
+      document.getElementById('mobil-item-title').textContent = it.namaItem;
+      document.getElementById('mobil-item-sub').textContent = it.tujuanToko + ' • ' + it.sku;
+      document.getElementById('mobil-rincian-chiller').textContent = it.formatKeranjang || '-';
+      document.getElementById('mobil-calc-target').textContent = formatNumber(it.targetQty);
+      document.getElementById('mobil-catatan').value = it.statusMobil === 'Selisih' ? (it.catatanMobil || '') : '';
+
+      // Otomatis tampilkan rincian T/K yang sudah dibuat oleh Checker Chiller
+      copyChillerToMobilRows();
+      document.getElementById('modal-mobil').classList.remove('hidden');
+    }
+
+    function copyChillerToMobilRows() {
+      const it = STATE.itemList.find(x => x.id === STATE.mobilItemId);
+      const wrap = document.getElementById('mobil-rows-wrap');
+      wrap.innerHTML = '';
+
+      let parsed = [];
+      if (it && it.rincianChillerJson) {
+        try { parsed = JSON.parse(it.rincianChillerJson || '[]'); } catch (e) { parsed = []; }
+      }
+
+      if (parsed.length > 0) {
+        parsed.forEach(r => addMobilRow(r.qty, r.unit || 'T'));
+      } else {
+        addMobilRow('', 'T');
+      }
+      recalcMobilModal();
+    }
+
+    function clearMobilRows() {
+      const wrap = document.getElementById('mobil-rows-wrap');
+      wrap.innerHTML = '';
+      addMobilRow('', 'T');
+      recalcMobilModal();
+    }
+
+    function addMobilRow(qtyVal, unitVal) {
+      const wrap = document.getElementById('mobil-rows-wrap');
+      const idx = wrap.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'trolley-row';
+      row.innerHTML = `
+        <span class="trolley-idx">#${idx}</span>
+        <input type="number" class="form-control mobil-qty-inp" min="0" inputmode="numeric" placeholder="Qty di mobil (misal 192)" value="${qtyVal !== '' ? qtyVal : ''}" oninput="recalcMobilModal()">
+        <div class="unit-toggle" data-unit="${unitVal === 'K' ? 'K' : 'T'}">
+          <button type="button" class="unit-btn ${unitVal !== 'K' ? 'active' : ''}" onclick="setMobilRowUnit(this, 'T')">T</button>
+          <button type="button" class="unit-btn ${unitVal === 'K' ? 'active' : ''}" onclick="setMobilRowUnit(this, 'K')">K</button>
+        </div>
+        <button type="button" class="icon-btn" style="width: 40px; height: 44px; color: var(--rose); flex-shrink:0;" onclick="removeMobilRow(this)">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      `;
+      wrap.appendChild(row);
+      recalcMobilModal();
+    }
+
+    function setMobilRowUnit(btn, unit) {
+      const toggle = btn.parentElement;
+      toggle.dataset.unit = unit;
+      toggle.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      recalcMobilModal();
+    }
+
+    function removeMobilRow(btn) {
+      const wrap = document.getElementById('mobil-rows-wrap');
+      btn.parentElement.remove();
+      if (wrap.children.length === 0) addMobilRow('', 'T');
+      Array.from(wrap.children).forEach((el, i) => {
+        el.querySelector('.trolley-idx').textContent = '#' + (i + 1);
+      });
+      recalcMobilModal();
+    }
+
+    function collectMobilRows() {
+      const rows = [];
+      document.querySelectorAll('#mobil-rows-wrap .trolley-row').forEach(el => {
+        const qty = Math.max(0, Math.floor(Number(el.querySelector('.mobil-qty-inp').value) || 0));
+        const unit = el.querySelector('.unit-toggle').dataset.unit || 'T';
+        if (qty > 0) rows.push({ qty, unit });
+      });
+      return rows;
+    }
+
+    function recalcMobilModal() {
+      const it = STATE.itemList.find(x => x.id === STATE.mobilItemId);
+      if (!it) return;
+      const target = Number(it.targetQty || 0);
+      const rows = collectMobilRows();
+      const total = rows.reduce((s, r) => s + r.qty, 0);
+      const diff = total - target;
+
+      document.getElementById('mobil-calc-total').textContent = formatNumber(total);
+      const diffEl = document.getElementById('mobil-calc-diff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + formatNumber(diff);
+      diffEl.style.color = diff === 0 ? 'var(--emerald)' : (diff < 0 ? 'var(--amber)' : 'var(--rose)');
+
+      const banner = document.getElementById('mobil-status-banner');
+      const selisihFields = document.getElementById('mobil-selisih-fields');
+      const btnSave = document.getElementById('btn-save-mobil');
+
+      if (total === 0) {
+        STATE.mobilMode = 'Sesuai';
+        banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
+        banner.innerHTML = 'Hitung ulang fisik muatan per Trolley (T) / Keranjang (K)';
+        selisihFields.classList.add('hidden');
+        btnSave.disabled = true;
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai FPP)';
+      } else if (diff === 0) {
+        STATE.mobilMode = 'Sesuai';
+        banner.style.background = 'var(--emerald-soft)'; banner.style.color = 'var(--emerald)';
+        banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> HITUNGAN MOBIL SESUAI FPP! Klik Selesai untuk konfirmasi.';
+        selisihFields.classList.add('hidden');
+        btnSave.disabled = false;
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai FPP)';
+      } else {
+        STATE.mobilMode = 'Selisih';
+        banner.style.background = 'var(--rose-soft)'; banner.style.color = 'var(--rose)';
+        const ket = diff < 0 ? ('KURANG ' + formatNumber(Math.abs(diff))) : ('LEBIH +' + formatNumber(diff));
+        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + ket + ' ' + escapeHtml(it.satuan) + ' — Tidak bisa diselesaikan! Laporkan selisih ke Chiller.';
+        selisihFields.classList.remove('hidden');
+        btnSave.disabled = false;
+        btnSave.className = 'btn btn-rose';
+        btnSave.innerHTML = '<i class="fa-solid fa-bell"></i> Lapor Selisih ke Chiller';
+      }
+
+      const formula = rows.map(r => r.qty + ' ' + r.unit).join(' + ');
+      document.getElementById('mobil-formula-preview').textContent = formula || 'Belum ada hitungan mobil';
+    }
+
+    async function submitMobilCheck() {
+      const btn = document.getElementById('btn-save-mobil');
+      const rincian = collectMobilRows();
+      const totalMobil = rincian.reduce((s, r) => s + r.qty, 0);
+      const payload = {
+        itemId: STATE.mobilItemId,
+        action: STATE.mobilMode,
+        rincian: rincian,
+        totalMobil: totalMobil,
+        catatanMobil: document.getElementById('mobil-catatan').value.trim()
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const res = await gasCall('apiSaveMobilCheck', STATE.token, payload);
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-mobil');
+        if (STATE.mobilMode === 'Selisih') {
+          showToast('Selisih dilaporkan! Notifikasi terkirim ke Checker Chiller.', 'warning');
+        } else {
+          showToast('Verifikasi Mobil SELESAI & SESUAI FPP!', 'success');
+        }
+        await refreshWorkspace(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        recalcMobilModal();
+      }
+    }
+
+    /* ========================================================================
+       MODAL CEK CRUMBLE / PELENGKAP & PREMIX (CHILLER & MOBIL)
+       ======================================================================== */
+    function openPelengkapModal(kirimanId, namaPelengkap, qtyTarget, mode) {
+      const toko = STATE.tokoList.find(t => t.id === kirimanId);
+      if (!toko) return;
+      const checkMap = getPelengkapCheckMap(toko);
+      const prev = checkMap[namaPelengkap] || {};
+      const isPremix = isPremixName(namaPelengkap);
+      const autoCtn = isPremix ? (computePremixKarton(qtyTarget) + ' ctn') : '';
+
+      STATE.pelengkapCtx = {
+        kirimanId: kirimanId,
+        namaPelengkap: namaPelengkap,
+        qtyTarget: qtyTarget,
+        mode: mode,
+        mobilAction: prev.statusMobil === 'Selisih' ? 'Selisih' : 'Sesuai'
+      };
+
+      document.getElementById('plg-modal-title').textContent = (mode === 'chiller' ? 'Cek Chiller: ' : 'Cek Mobil: ') + namaPelengkap;
+      document.getElementById('plg-modal-sub').textContent = toko.tujuanToko + ' • ' + toko.noFpp;
+      document.getElementById('plg-target-qty').textContent = formatNumber(qtyTarget) + ' pc';
+      document.getElementById('plg-std-label').textContent = isPremix ? 'Konversi Premix' : 'Karton Chiller';
+      document.getElementById('plg-std-ctn').textContent = isPremix ? autoCtn : (prev.jumlahKarton || '-');
+      document.getElementById('plg-premix-hint').classList.toggle('hidden', !isPremix);
+
+      document.getElementById('plg-karton-inp').value = prev.jumlahKarton || autoCtn || '';
+      document.getElementById('plg-catatan-inp').value = (mode === 'mobil' && prev.statusMobil === 'Selisih') ? (prev.catatan || '') : '';
+
+      const isMobil = (mode === 'mobil');
+      document.getElementById('plg-mobil-toggle-wrap').classList.toggle('hidden', !isMobil);
+      if (isMobil) {
+        setPelengkapMobilMode(STATE.pelengkapCtx.mobilAction);
+      } else {
+        document.getElementById('plg-catatan-label').textContent = 'Catatan Chiller (Opsional)';
+        document.getElementById('plg-catatan-label').style.color = 'var(--text-muted)';
+        const btn = document.getElementById('btn-save-pelengkap');
+        btn.className = 'btn btn-primary';
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Simpan Chiller OK';
+      }
+
+      document.getElementById('modal-pelengkap').classList.remove('hidden');
+    }
+
+    function setPelengkapMobilMode(action) {
+      if (!STATE.pelengkapCtx) return;
+      STATE.pelengkapCtx.mobilAction = action;
+      const btnOk = document.getElementById('btn-plg-sesuai');
+      const btnErr = document.getElementById('btn-plg-selisih');
+      const btnSave = document.getElementById('btn-save-pelengkap');
+      const lbl = document.getElementById('plg-catatan-label');
+
+      if (action === 'Sesuai') {
+        btnOk.className = 'btn btn-emerald';
+        btnOk.style.color = '#fff';
+        btnErr.className = 'btn btn-outline';
+        btnErr.style.color = 'var(--rose)';
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Verifikasi Sesuai (✓)';
+        lbl.textContent = 'Catatan Mobil (Opsional)';
+        lbl.style.color = 'var(--text-muted)';
+      } else {
+        btnOk.className = 'btn btn-outline';
+        btnOk.style.color = 'var(--emerald)';
+        btnErr.className = 'btn btn-rose';
+        btnErr.style.color = '#fff';
+        btnSave.className = 'btn btn-rose';
+        btnSave.innerHTML = '<i class="fa-solid fa-bell"></i> Lapor Selisih ke Chiller';
+        lbl.textContent = 'Catatan Selisih (Otomatis dikirim ke Checker Chiller)';
+        lbl.style.color = 'var(--rose)';
+      }
+    }
+
+    async function submitPelengkapCheck() {
+      if (!STATE.pelengkapCtx) return;
+      const ctx = STATE.pelengkapCtx;
+      const btn = document.getElementById('btn-save-pelengkap');
+      const origHtml = btn.innerHTML;
+      const jumlahKarton = document.getElementById('plg-karton-inp').value.trim();
+      const catatan = document.getElementById('plg-catatan-inp').value.trim();
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const res = await gasCall('apiSavePelengkapCheck', STATE.token, {
+          kirimanId: ctx.kirimanId,
+          namaPelengkap: ctx.namaPelengkap,
+          qtyTarget: ctx.qtyTarget,
+          mode: ctx.mode,
+          action: ctx.mode === 'mobil' ? ctx.mobilAction : 'OK',
+          jumlahKarton: jumlahKarton,
+          catatan: catatan
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-pelengkap');
+        if (ctx.mode === 'mobil' && ctx.mobilAction === 'Selisih') {
+          showToast('Selisih pelengkap dilaporkan ke Checker Chiller!', 'warning');
+        } else {
+          showToast('Verifikasi ' + ctx.namaPelengkap + ' tersimpan!', 'success');
+        }
+        await refreshWorkspace(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    /* ========================================================================
+       KALKULATOR CEK CRUMBLE (DUS 112 / 100 + RECEKAN — MOBIL & LEADER)
+       ======================================================================== */
+    function openCrumblePcsModal(kirimanId, namaPelengkap, qtyTarget) {
+      const toko = STATE.tokoList.find(t => t.id === kirimanId);
+      if (!toko) return;
+      const checkMap = getPelengkapCheckMap(toko);
+      const prev = checkMap[namaPelengkap] || {};
+
+      STATE.crumbleCtx = {
+        kirimanId: kirimanId,
+        namaPelengkap: namaPelengkap,
+        qtyTarget: Number(qtyTarget || 0),
+        modeAction: 'Sesuai'
+      };
+
+      document.getElementById('crumble-modal-title').textContent = namaPelengkap;
+      document.getElementById('crumble-modal-sub').textContent = toko.tujuanToko + ' • ' + toko.noFpp;
+      document.getElementById('crumble-calc-target').textContent = formatNumber(qtyTarget) + ' pcs';
+      document.getElementById('crumble-catatan').value = prev.statusMobil === 'Selisih' ? (prev.catatan || '') : '';
+
+      const bd = prev.dusBreakdown;
+      if (bd && typeof bd === 'object') {
+        document.getElementById('crumble-dus-112').value = Math.max(0, Math.floor(Number(bd.dus112) || 0));
+        document.getElementById('crumble-dus-100').value = Math.max(0, Math.floor(Number(bd.dus100) || 0));
+        document.getElementById('crumble-recek').value = Math.max(0, Math.floor(Number(bd.recek) || 0));
+      } else {
+        document.getElementById('crumble-dus-112').value = 0;
+        document.getElementById('crumble-dus-100').value = 0;
+        document.getElementById('crumble-recek').value = 0;
+      }
+
+      recalcCrumbleModal();
+      document.getElementById('modal-crumble-pcs').classList.remove('hidden');
+    }
+
+    function stepCrumbleDus(field, delta) {
+      const id = field === 'dus112' ? 'crumble-dus-112' : 'crumble-dus-100';
+      const inp = document.getElementById(id);
+      const cur = Math.max(0, Math.floor(Number(inp.value) || 0));
+      inp.value = Math.max(0, cur + delta);
+      recalcCrumbleModal();
+    }
+
+    function autoFillCrumbleDus(isiPerDus) {
+      if (!STATE.crumbleCtx) return;
+      const target = STATE.crumbleCtx.qtyTarget;
+      const fullDus = Math.floor(target / isiPerDus);
+      const sisa = target % isiPerDus;
+
+      if (isiPerDus === 112) {
+        document.getElementById('crumble-dus-112').value = fullDus;
+        document.getElementById('crumble-dus-100').value = 0;
+      } else {
+        document.getElementById('crumble-dus-112').value = 0;
+        document.getElementById('crumble-dus-100').value = fullDus;
+      }
+      document.getElementById('crumble-recek').value = sisa;
+      recalcCrumbleModal();
+    }
+
+    function resetCrumbleDus() {
+      document.getElementById('crumble-dus-112').value = 0;
+      document.getElementById('crumble-dus-100').value = 0;
+      document.getElementById('crumble-recek').value = 0;
+      recalcCrumbleModal();
+    }
+
+    function collectCrumbleDus() {
+      return {
+        dus112: Math.max(0, Math.floor(Number(document.getElementById('crumble-dus-112').value) || 0)),
+        dus100: Math.max(0, Math.floor(Number(document.getElementById('crumble-dus-100').value) || 0)),
+        recek: Math.max(0, Math.floor(Number(document.getElementById('crumble-recek').value) || 0))
+      };
+    }
+
+    function recalcCrumbleModal() {
+      if (!STATE.crumbleCtx) return;
+      const target = STATE.crumbleCtx.qtyTarget;
+      const bd = collectCrumbleDus();
+      const sub112 = bd.dus112 * 112;
+      const sub100 = bd.dus100 * 100;
+      const total = sub112 + sub100 + bd.recek;
+      const diff = total - target;
+
+      document.getElementById('crumble-sub-112').textContent = bd.dus112 + ' dus × 112 = ' + formatNumber(sub112) + ' pcs';
+      document.getElementById('crumble-sub-100').textContent = bd.dus100 + ' dus × 100 = ' + formatNumber(sub100) + ' pcs';
+      document.getElementById('crumble-calc-total').textContent = formatNumber(total);
+
+      const diffEl = document.getElementById('crumble-calc-diff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + formatNumber(diff);
+      diffEl.style.color = diff === 0 ? 'var(--emerald)' : (diff < 0 ? 'var(--amber)' : 'var(--rose)');
+
+      const banner = document.getElementById('crumble-status-banner');
+      const selisihFields = document.getElementById('crumble-selisih-fields');
+      const btnSave = document.getElementById('btn-save-crumble');
+
+      if (total === 0) {
+        STATE.crumbleCtx.modeAction = 'Sesuai';
+        banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
+        banner.innerHTML = 'Pilih jumlah Dus Full (112 / 100) &amp; Recekan, atau klik Auto 112 / Auto 100';
+        selisihFields.classList.add('hidden');
+        btnSave.disabled = true;
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai)';
+      } else if (diff === 0) {
+        STATE.crumbleCtx.modeAction = 'Sesuai';
+        banner.style.background = 'var(--emerald-soft)'; banner.style.color = 'var(--emerald)';
+        banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> HITUNGAN CRUMBLE SESUAI TARGET!';
+        selisihFields.classList.add('hidden');
+        btnSave.disabled = false;
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai)';
+      } else {
+        STATE.crumbleCtx.modeAction = 'Selisih';
+        banner.style.background = 'var(--rose-soft)'; banner.style.color = 'var(--rose)';
+        const ket = diff < 0 ? ('KURANG ' + formatNumber(Math.abs(diff))) : ('LEBIH +' + formatNumber(diff));
+        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + ket + ' pcs — Tidak sesuai target! Laporkan selisih ke Chiller.';
+        selisihFields.classList.remove('hidden');
+        btnSave.disabled = false;
+        btnSave.className = 'btn btn-rose';
+        btnSave.innerHTML = '<i class="fa-solid fa-bell"></i> Lapor Selisih ke Chiller';
+      }
+
+      const parts = [];
+      if (bd.dus112 > 0) parts.push(bd.dus112 + ' ctn (112)');
+      if (bd.dus100 > 0) parts.push(bd.dus100 + ' ctn (100)');
+      if (bd.recek > 0) parts.push(bd.recek + ' pcs');
+      document.getElementById('crumble-formula-preview').textContent = parts.length > 0 ? parts.join(' + ') : 'Belum ada hitungan';
+    }
+
+    async function submitCrumblePcsCheck() {
+      if (!STATE.crumbleCtx) return;
+      const ctx = STATE.crumbleCtx;
+      const btn = document.getElementById('btn-save-crumble');
+      const bd = collectCrumbleDus();
+      const totalMobil = (bd.dus112 * 112) + (bd.dus100 * 100) + bd.recek;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const res = await gasCall('apiSavePelengkapCheck', STATE.token, {
+          kirimanId: ctx.kirimanId,
+          namaPelengkap: ctx.namaPelengkap,
+          qtyTarget: ctx.qtyTarget,
+          mode: 'mobil',
+          isPcsCalc: true,
+          action: ctx.modeAction,
+          dusBreakdown: bd,
+          totalMobil: totalMobil,
+          catatan: document.getElementById('crumble-catatan').value.trim()
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-crumble-pcs');
+        if (ctx.modeAction === 'Selisih') {
+          showToast('Selisih ' + ctx.namaPelengkap + ' dilaporkan ke Checker Chiller!', 'warning');
+        } else {
+          showToast('Verifikasi ' + ctx.namaPelengkap + ' SELESAI & SESUAI!', 'success');
+        }
+        await refreshWorkspace(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        recalcCrumbleModal();
+      }
+    }
+
+    /* ========================================================================
+       NOTIFIKASI REAL-TIME POLLING
+       ======================================================================== */
+    function startNotificationPolling() {
+      stopNotificationPolling();
+      STATE.pollTimer = setInterval(async () => {
+        if (!STATE.token) return;
+        try {
+          const res = await gasCall('apiGetNotifications', STATE.token);
+          if (res && res.ok) {
+            STATE.notifList = res.notifList || [];
+            renderNotifications(true);
+          }
+        } catch (e) {}
+      }, 20000);
+    }
+
+    function stopNotificationPolling() {
+      if (STATE.pollTimer) { clearInterval(STATE.pollTimer); STATE.pollTimer = null; }
+    }
+
+    function renderNotifications(isFromPoll) {
+      const unread = STATE.notifList.filter(n => n.dibaca !== true && String(n.dibaca).toUpperCase() !== 'TRUE');
+      const badge = document.getElementById('notif-badge');
+      if (unread.length > 0) {
+        badge.textContent = unread.length;
+        badge.classList.remove('hidden');
+        if (isFromPoll && unread.length > STATE.lastUnreadCount) {
+          showToast('Notifikasi Baru: ' + unread[0].tujuanToko + ' — ' + unread[0].namaItem, 'warning');
+        }
+      } else {
+        badge.classList.add('hidden');
+      }
+      STATE.lastUnreadCount = unread.length;
+
+      const body = document.getElementById('notif-list-body');
+      if (STATE.notifList.length === 0) {
+        body.innerHTML = '<div style="padding: 40px 20px; text-align: center; color: var(--text-muted); font-size: 13px;">Belum ada notifikasi.</div>';
+        return;
+      }
+
+      body.innerHTML = STATE.notifList.map(n => {
+        const isUnread = (n.dibaca !== true && String(n.dibaca).toUpperCase() !== 'TRUE');
+        return `
+          <div class="notif-item ${isUnread ? 'unread' : ''}" onclick="openNotifTarget('${escapeHtml(n.id)}', '${escapeHtml(n.kirimanId)}')">
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); margin-bottom:4px;">
+              <strong>${escapeHtml(n.tujuanToko)}</strong>
+              <span>${escapeHtml(String(n.waktu).slice(11, 16))}</span>
+            </div>
+            <div style="font-size:13px; font-weight:800; margin-bottom:3px;">${escapeHtml(n.namaItem)}</div>
+            <div style="font-size:12.5px; color:var(--text-main);">${escapeHtml(n.pesan)}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Dari: ${escapeHtml(n.pengirim)}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleNotifDrawer() {
+      document.getElementById('notif-drawer').classList.toggle('hidden');
+    }
+
+    async function openNotifTarget(notifId, kirimanId) {
+      toggleNotifDrawer();
+      gasCall('apiMarkNotifRead', STATE.token, notifId).then(() => refreshWorkspace(false));
+      if (kirimanId) {
+        switchView('toko');
+        openTokoDetail(kirimanId);
+      }
+    }
+
+    async function markAllNotifsRead() {
+      await gasCall('apiMarkNotifRead', STATE.token, 'ALL');
+      await refreshWorkspace(false);
+      showToast('Semua notifikasi ditandai dibaca.', 'success');
+    }
+
+    /* ========================================================================
+       DOWNLOAD TEMPLATE & IMPORT EXCEL MATRIKS FPP (KHUSUS LEADER)
+       ======================================================================== */
+    function downloadExcelTemplate() {
+      const today = STATE.activeDate || STATE.todayStr || new Date().toISOString().slice(0, 10);
+      const wsData = [
+        [today, 'ORIGINAL', 'CNC', 'MATCHA', 'SM MATCHA', 'TRM DUBAI', 'MOO MOO CHOC', 'MOO MOO CRUNCHY', 'MOCHI'],
+        ['ANGGREK', 1204, 406, 336, 0, 224, 180, 0, 210],
+        ['SETIABUDI', 896, 280, 252, 0, 224, 210, 0, 210],
+        ['BUAH BATU', 672, 168, 196, 0, 224, 250, 0, 150],
+        ['BRAGA', 1792, 616, 448, 168, 448, 500, 0, 510],
+        ['PASKAL', 448, 196, 112, 0, 112, 100, 0, 60],
+        ['KBP', 448, 84, 84, 0, 112, 50, 0, 60],
+        ['CDS 7 (Lembang)', 112, 56, 28, 0, 0, 10, 10, 0],
+        ['RUMOD', 56, 0, 0, 0, 0, 0, 0, 0],
+        ['Satelit Bandung 01 In-Transit (Kingsley)', 14, 0, 0, 0, 0, 0, 0, 0],
+        ['Satelit Bandung 02 In-Transit (BCW)', 224, 56, 56, 0, 0, 20, 0, 0],
+        ['MOKO', 0, 0, 0, 0, 0, 0, 0, 0],
+        ['PRJ', 0, 0, 0, 0, 0, 0, 0, 0],
+        ['Satelit Bandung 03 In-Transit (KM97)', 448, 84, 154, 0, 0, 100, 0, 0],
+        ['Satelit Bandung 04 In-Transit (Bandara Husein)', 14, 14, 14, 0, 0, 0, 0, 0],
+        ['PASTEUR', 0, 0, 0, 0, 0, 0, 0, 0]
+      ];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!cols'] = [{ wch: 36 }, { wch: 11 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 10 }];
+      XLSX.utils.book_append_sheet(wb, ws, 'FPP_Basahan');
+      XLSX.writeFile(wb, 'Template_FPP_Basahan_' + today + '.xlsx');
+      showToast('Template Excel berhasil diunduh!', 'success');
+    }
+
+    function parseExcelDateCell(raw) {
+      if (!raw) return STATE.todayStr || new Date().toISOString().slice(0, 10);
+      if (typeof raw === 'number' && raw > 30000) {
+        const d = new Date(Math.round((raw - 25569) * 86400 * 1000));
+        return d.toISOString().slice(0, 10);
+      }
+      const s = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const mMap = { jan:'01', feb:'02', mar:'03', apr:'04', mei:'05', may:'05', jun:'06', jul:'07', agu:'08', aug:'08', sep:'09', okt:'10', oct:'10', nov:'11', des:'12', dec:'12' };
+      const m = s.match(/^(\d{1,2})[\-\/\s]([A-Za-z]+)[\-\/\s](\d{2,4})$/);
+      if (m) {
+        const dd = ('0' + m[1]).slice(-2);
+        const mm = mMap[m[2].toLowerCase().slice(0, 3)] || '01';
+        const yy = m[3].length === 2 ? '20' + m[3] : m[3];
+        return yy + '-' + mm + '-' + dd;
+      }
+      return STATE.todayStr || new Date().toISOString().slice(0, 10);
+    }
+
+    function handleExcelFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          if (rows.length < 2) { showToast('File Excel kosong.', 'error'); return; }
+
+          let headerRowIdx = 0;
+          let tokoColIdx = 0;
+          for (let r = 0; r < Math.min(rows.length, 6); r++) {
+            const idxOri = rows[r].findIndex(c => String(c).trim().toUpperCase() === 'ORIGINAL');
+            if (idxOri !== -1) {
+              headerRowIdx = r;
+              tokoColIdx = Math.max(0, idxOri - 1);
+              break;
+            }
+          }
+
+          const headerRow = rows[headerRowIdx];
+          const detectedDate = parseExcelDateCell(headerRow[tokoColIdx]);
+
+          // Baca SEMUA kolom produk secara dinamis hingga kolom TOTAL atau akhir header
+          const colMap = {};
+          for (let c = tokoColIdx + 1; c < headerRow.length; c++) {
+            const key = String(headerRow[c] || '').trim().toUpperCase();
+            if (!key) continue;
+            if (key === 'TOTAL') break;
+            if (colMap[key] === undefined) {
+              colMap[key] = c;
+            }
+          }
+
+          const parsedRows = [];
+          for (let r = headerRowIdx + 1; r < rows.length; r++) {
+            const tujuan = String(rows[r][tokoColIdx] || '').trim();
+            if (!tujuan || tujuan.toUpperCase() === 'TOTAL') continue;
+            const items = [];
+            Object.keys(colMap).forEach(k => {
+              const rawVal = rows[r][colMap[k]];
+              const num = Number(String(rawVal).replace(/\./g, '').replace(/,/g, '.')) || 0;
+              if (num > 0) items.push({ key: k, qty: Math.floor(num) });
+            });
+            if (items.length > 0) {
+              parsedRows.push({ tujuanToko: tujuan, items: items });
+            }
+          }
+
+          if (parsedRows.length === 0) {
+            showToast('Tidak ditemukan data QTY toko pada file Excel.', 'error');
+            return;
+          }
+
+          STATE.excelParsedRows = parsedRows;
+          document.getElementById('excel-detected-date').value = detectedDate;
+          document.getElementById('excel-preview-title').textContent = 'Terdeteksi ' + parsedRows.length + ' Toko Aktif dari ' + file.name;
+          document.getElementById('excel-preview-tbody').innerHTML = parsedRows.map(pr => {
+            const sum = pr.items.reduce((a, b) => a + b.qty, 0);
+            const badges = pr.items.map(it => `<span class="badge badge-muted" style="margin:2px;">${escapeHtml(it.key)}: ${formatNumber(it.qty)}</span>`).join('');
+            return `<tr><td><strong>${escapeHtml(pr.tujuanToko)}</strong></td><td>${badges}</td><td style="text-align:right; font-weight:800;">${formatNumber(sum)}</td></tr>`;
+          }).join('');
+          document.getElementById('excel-preview-card').classList.remove('hidden');
+        } catch (err) {
+          showToast('Gagal membaca file Excel: ' + err.message, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function resetExcelPreview() {
+      STATE.excelParsedRows = [];
+      document.getElementById('excel-file-input').value = '';
+      document.getElementById('excel-preview-card').classList.add('hidden');
+    }
+
+    async function submitExcelImport() {
+      const btn = document.getElementById('btn-confirm-import');
+      const tanggalFpp = document.getElementById('excel-detected-date').value;
+      const overwrite = document.getElementById('excel-overwrite').checked;
+      if (!tanggalFpp || STATE.excelParsedRows.length === 0) return;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengimport...';
+      try {
+        const res = await gasCall('apiImportExcelFpp', STATE.token, {
+          tanggalFpp: tanggalFpp,
+          overwrite: overwrite,
+          rows: STATE.excelParsedRows
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        showToast('Berhasil import ' + res.tokoCount + ' toko (' + res.itemCount + ' item) untuk ' + res.tanggalFpp, 'success');
+        resetExcelPreview();
+        STATE.activeDate = res.tanggalFpp;
+        await refreshWorkspace(false);
+        switchView('toko');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-database"></i> Import ke Database Sekarang';
+      }
+    }
+
+    /* ========================================================================
+       DRIVER, DELETE TOKO, USER CRUD & GANTI PASSWORD
+       ======================================================================== */
+    function openDriverModal() {
+      const toko = STATE.tokoList.find(t => t.id === STATE.selectedTokoId);
+      if (!toko) return;
+      document.getElementById('inp-nopol').value = toko.noPolisi || '';
+      document.getElementById('inp-driver').value = toko.driver || '';
+      document.getElementById('inp-segel').value = toko.noSegel || '';
+      document.getElementById('modal-driver').classList.remove('hidden');
+    }
+
+    async function submitDriverInfo() {
+      const btn = document.getElementById('btn-save-driver');
+      btn.disabled = true;
+      try {
+        const res = await gasCall('apiUpdatePengirimanInfo', STATE.token, {
+          kirimanId: STATE.selectedTokoId,
+          noPolisi: document.getElementById('inp-nopol').value.trim(),
+          driver: document.getElementById('inp-driver').value.trim(),
+          noSegel: document.getElementById('inp-segel').value.trim()
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-driver');
+        showToast('Info Driver & Segel diperbarui.', 'success');
+        await refreshWorkspace(false);
+      } catch (err) { showToast(err.message, 'error'); }
+      finally { btn.disabled = false; }
+    }
+
+    function openConfirmDeleteToko() {
+      const toko = STATE.tokoList.find(t => t.id === STATE.selectedTokoId);
+      if (!toko) return;
+      document.getElementById('del-toko-label').textContent = toko.tujuanToko + ' (' + toko.noFpp + ')';
+      document.getElementById('modal-confirm-delete').classList.remove('hidden');
+    }
+
+    async function executeDeleteToko() {
+      const btn = document.getElementById('btn-confirm-del');
+      btn.disabled = true;
+      try {
+        const res = await gasCall('apiDeleteToko', STATE.token, STATE.selectedTokoId);
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-confirm-delete');
+        STATE.selectedTokoId = null;
+        showToast('Data FPP toko berhasil dihapus.', 'success');
+        await refreshWorkspace(false);
+        closeTokoDetail();
+      } catch (err) { showToast(err.message, 'error'); }
+      finally { btn.disabled = false; }
+    }
+
+    async function loadUsersList() {
+      try {
+        const res = await gasCall('apiListUsers', STATE.token);
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        const users = res.users || [];
+        STATE.usersList = users;
+
+        const tbody = document.getElementById('users-tbody');
+        const mobileList = document.getElementById('users-mobile-list');
+
+        if (users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">Belum ada akun pengguna.</td></tr>';
+          mobileList.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">Belum ada akun pengguna.</div>';
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+          const roleClass = u.role === 'Leader' ? 'badge-primary' : (u.role === 'Chiller' ? 'badge-sky' : 'badge-emerald');
+          return `
+          <tr>
+            <td><strong>${escapeHtml(u.username)}</strong></td>
+            <td>${escapeHtml(u.nama)}</td>
+            <td><span class="badge ${roleClass}">${escapeHtml(u.role)}</span></td>
+            <td><span class="badge ${u.aktif ? 'badge-emerald' : 'badge-rose'}">${u.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
+            <td style="text-align:right;">
+              <button class="btn btn-outline btn-sm" onclick="openUserModalById('${escapeHtml(u.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
+            </td>
+          </tr>`;
+        }).join('');
+
+        mobileList.innerHTML = users.map(u => {
+          const roleClass = u.role === 'Leader' ? 'badge-primary' : (u.role === 'Chiller' ? 'badge-sky' : 'badge-emerald');
+          const initial = (u.nama || u.username || 'U').charAt(0).toUpperCase();
+          return `
+          <div class="mobile-item-card" style="gap: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                <div class="user-avatar" style="width: 38px; height: 38px; flex-shrink: 0; font-size: 14px;">${escapeHtml(initial)}</div>
+                <div style="min-width: 0;">
+                  <div style="font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(u.nama)}</div>
+                  <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">@${escapeHtml(u.username)}</div>
+                </div>
+              </div>
+              <span class="badge ${u.aktif ? 'badge-emerald' : 'badge-rose'}">${u.aktif ? 'Aktif' : 'Nonaktif'}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-color);">
+              <span class="badge ${roleClass}"><i class="fa-solid fa-shield-halved"></i> ${escapeHtml(u.role)}</span>
+              <button class="btn btn-outline btn-sm" onclick="openUserModalById('${escapeHtml(u.id)}')"><i class="fa-solid fa-pen"></i> Edit Akun</button>
+            </div>
+          </div>`;
+        }).join('');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function openUserModalById(userId) {
+      const u = (STATE.usersList || []).find(x => x.id === userId);
+      if (u) openUserModal(u);
+    }
+
+    function openUserModal(u) {
+      document.getElementById('modal-user-title').textContent = u ? 'Edit Akun Pengguna' : 'Buat Akun Baru';
+      document.getElementById('usr-id').value = u ? u.id : '';
+      const unameInp = document.getElementById('usr-username');
+      unameInp.value = u ? u.username : '';
+      unameInp.disabled = Boolean(u);
+      document.getElementById('usr-nama').value = u ? u.nama : '';
+      document.getElementById('usr-role').value = u ? u.role : 'Chiller';
+      document.getElementById('usr-password').value = '';
+      document.getElementById('usr-pass-label').textContent = u ? 'Reset Password (Kosongkan jika tidak diubah)' : 'Password Awal (Min. 6 karakter)';
+      document.getElementById('usr-aktif').checked = u ? u.aktif : true;
+      document.getElementById('modal-user').classList.remove('hidden');
+    }
+
+    async function submitSaveUser() {
+      const btn = document.getElementById('btn-save-user');
+      btn.disabled = true;
+      try {
+        const res = await gasCall('apiSaveUser', STATE.token, {
+          id: document.getElementById('usr-id').value,
+          username: document.getElementById('usr-username').value.trim(),
+          nama: document.getElementById('usr-nama').value.trim(),
+          role: document.getElementById('usr-role').value,
+          password: document.getElementById('usr-password').value,
+          aktif: document.getElementById('usr-aktif').checked
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-user');
+        showToast(res.message || 'Akun tersimpan.', 'success');
+        loadUsersList();
+      } catch (err) { showToast(err.message, 'error'); }
+      finally { btn.disabled = false; }
+    }
+
+    function openChangePasswordModal(forced) {
+      document.getElementById('pwd-old').value = '';
+      document.getElementById('pwd-new').value = '';
+      document.getElementById('pass-force-note').classList.toggle('hidden', !forced);
+      document.getElementById('btn-close-pass').classList.toggle('hidden', Boolean(forced));
+      document.getElementById('btn-cancel-pass').classList.toggle('hidden', Boolean(forced));
+      document.getElementById('modal-password').classList.remove('hidden');
+    }
+
+    async function submitChangePassword() {
+      const btn = document.getElementById('btn-save-pass');
+      btn.disabled = true;
+      try {
+        const res = await gasCall('apiChangePassword', STATE.token,
+          document.getElementById('pwd-old').value,
+          document.getElementById('pwd-new').value
+        );
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        STATE.user = res.user;
+        closeModal('modal-password');
+        showToast('Password berhasil diperbarui!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+      finally { btn.disabled = false; }
+    }
+
+    function openProfileMenuModal() { document.getElementById('modal-profile-menu').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    /* ========================================================================
+       CETAK SURAT JALAN — FORMAT A4 LANDSCAPE (SINGLE & MULTI-CHECKBOX)
+       ======================================================================== */
+    function formatDateIndoUpper(isoDate) {
+      const parts = String(isoDate || '').split('-');
+      if (parts.length !== 3) return isoDate;
+      const bulan = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+      return Number(parts[2]) + ' ' + bulan[Number(parts[1]) - 1] + ' ' + parts[0];
+    }
+
+    function formatDateEngShort(isoDate) {
+      const parts = String(isoDate || '').split('-');
+      if (parts.length !== 3) return isoDate || '-';
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return ('0' + Number(parts[2])).slice(-2) + ' ' + months[Number(parts[1]) - 1] + ' ' + parts[0];
+    }
+
+    function formatPrintTimestamp() {
+      const d = new Date();
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const dd = ('0' + d.getDate()).slice(-2);
+      const mon = months[d.getMonth()];
+      const yyyy = d.getFullYear();
+      const hh = ('0' + d.getHours()).slice(-2);
+      const mm = ('0' + d.getMinutes()).slice(-2);
+      return dd + ' ' + mon + ' ' + yyyy + ' ' + hh + ':' + mm;
+    }
+
+    function buildSuratJalanPageHtml(toko, nowPrint) {
+      const items = STATE.itemList.filter(it => it.kirimanId === toko.id);
+      const isRetain = toko.jenis === 'RETAIN QC';
+
+      let totalPcs = 0;
+      let totalKartonNum = 0;
+      let totalPelengkapPc = 0;
+
+      const rowsHtml = items.map((it, idx) => {
+        const qty = Number(it.targetQty || 0);
+        const isi = Number(it.isiPerKarton || 1);
+        totalPcs += qty;
+        const ktnVal = isi > 1 ? Math.floor(qty / isi) : qty;
+        totalKartonNum += ktnVal;
+        const ktnText = isi > 1
+          ? (formatNumber(ktnVal) + ' KARTON<br><span style="font-size:9px;">isi ' + isi + '</span>')
+          : (formatNumber(qty) + ' ' + escapeHtml(it.satuan));
+
+        const pelList = it.pelengkap ? String(it.pelengkap).split('|').filter(Boolean) : [];
+        const pelNames = pelList.map(p => escapeHtml(p.trim())).join('<br>');
+        const pelQtys = pelList.map(() => { totalPelengkapPc += qty; return formatNumber(qty) + ' pc'; }).join('<br>');
+
+        // Kolom CEK otomatis terisi tanda checklist ✓ jika verifikasi Mobil Sesuai
+        const cekMark = (it.statusMobil === 'Sesuai') ? '&#10003;' : '';
+
+        return `
+          <tr>
+            <td class="center">${idx + 1}</td>
+            <td><strong>${escapeHtml(it.namaItem)}</strong><span class="sj-sku">${escapeHtml(it.sku)}</span></td>
+            ${isRetain ? `<td class="center">${escapeHtml(it.asalOrder || 'SETIABUDI')}</td>` : ''}
+            <td class="center">${escapeHtml(it.ed)}</td>
+            <td class="right">${formatNumber(qty)} ${escapeHtml(it.satuan)}</td>
+            <td class="right">${ktnText}</td>
+            <td>${pelNames}</td>
+            <td class="right">${pelQtys}</td>
+            <td class="sj-trolley-cell">${escapeHtml(it.formatKeranjang || '')}</td>
+            <td class="sj-check-mark">${cekMark}</td>
+          </tr>`;
+      }).join('');
+
+      const crumbleMap = computeCrumbleSummary(items);
+      const plgCheckMap = getPelengkapCheckMap(toko);
+      const crumbleRows = Object.keys(crumbleMap).sort().map(k => {
+        const qtyPc = crumbleMap[k];
+        const isPremix = isPremixName(k);
+        const st = plgCheckMap[k] || {};
+        const ktnDisplay = isPremix
+          ? (st.jumlahKarton || (computePremixKarton(qtyPc) + ' ctn'))
+          : (st.jumlahKarton || '');
+        const isChecked = (st.statusMobil === 'Sesuai');
+        return `
+        <tr>
+          <td>${escapeHtml(k)}</td>
+          <td class="right">${formatNumber(qtyPc)} pc</td>
+          <td class="center bold">${escapeHtml(ktnDisplay)}</td>
+          <td class="sj-check-mark">${isChecked ? '&#10003;' : ''}</td>
+        </tr>
+      `;
+      }).join('');
+
+      return `
+        <div class="sj-page">
+          <div class="sj-top-bar">
+            <div>
+              <div class="sj-title">KIRIMAN BASAHAN ${escapeHtml(formatDateIndoUpper(toko.tanggalFpp))}</div>
+              <div class="sj-company">PT Chocomory Cokelat Persada DC Bandung</div>
+              <div class="sj-type-badge">${escapeHtml(toko.jenis)}</div>
+            </div>
+            <div class="sj-doc-right">
+              <div class="sj-fpp-no">${escapeHtml(toko.noFpp)}</div>
+              <div class="sj-print-date">Tanggal cetak: ${escapeHtml(nowPrint)}</div>
+            </div>
+          </div>
+
+          <div class="sj-meta-grid">
+            <table class="sj-meta-table">
+              <tr><td class="lbl">Tujuan</td><td class="val">: ${escapeHtml(toko.tujuanToko)}</td></tr>
+              <tr><td class="lbl">Tanggal FPP</td><td class="val">: ${escapeHtml(formatDateEngShort(toko.tanggalFpp))}</td></tr>
+            </table>
+            <table class="sj-meta-table">
+              <tr><td class="lbl">Dibuat oleh</td><td class="val">: ${escapeHtml(toko.dibuatOleh || '-')}</td></tr>
+              <tr><td class="lbl">No. Polisi</td><td class="val">: ${toko.noPolisi ? escapeHtml(toko.noPolisi) : '<span class="sj-meta-line"></span>'}</td></tr>
+            </table>
+            <table class="sj-meta-table">
+              <tr><td class="lbl">Driver</td><td class="val">: ${toko.driver ? escapeHtml(toko.driver) : '<span class="sj-meta-line"></span>'}</td></tr>
+              <tr><td class="lbl">No. Segel</td><td class="val">: ${toko.noSegel ? escapeHtml(toko.noSegel) : '<span class="sj-meta-line"></span>'}</td></tr>
+            </table>
+          </div>
+
+          <table class="sj-table">
+            <thead>
+              <tr>
+                <th style="width: 3.5%;">NO</th>
+                <th style="width: ${isRetain ? '21.5%' : '26.5%'};">ITEM</th>
+                ${isRetain ? '<th style="width: 10%;">ASAL ORDER TOKO</th>' : ''}
+                <th style="width: 9%;">ED</th>
+                <th style="width: 8.5%;">QTY PCS</th>
+                <th style="width: 9.5%;">QTY KARTON</th>
+                <th style="width: ${isRetain ? '13.5%' : '15.5%'};">CRUMBLE / PELENGKAP</th>
+                <th style="width: 7%;">QTY</th>
+                <th style="width: ${isRetain ? '13%' : '16%'};">JUMLAH KERANJANG / TROLLEY</th>
+                <th style="width: 4.5%;">CEK</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="sj-total-row">
+                <td colspan="${isRetain ? 4 : 3}" class="bold">Total</td>
+                <td class="right bold">${formatNumber(totalPcs)}</td>
+                <td class="right bold">${formatNumber(totalKartonNum)}</td>
+                <td></td>
+                <td class="right bold">${formatNumber(totalPelengkapPc)} pc</td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="sj-bottom-section">
+            ${crumbleRows ? `
+            <table class="sj-crumble-table">
+              <thead>
+                <tr>
+                  <th style="width: 48%;">TOTAL CRUMBLE &amp; PELENGKAP</th>
+                  <th class="center" style="width: 18%;">QTY</th>
+                  <th class="center" style="width: 24%;">JUMLAH KARTON</th>
+                  <th class="center" style="width: 10%;">CEK</th>
+                </tr>
+              </thead>
+              <tbody>${crumbleRows}</tbody>
+            </table>` : ''}
+
+            <div class="sj-sign-grid">
+              <div class="sj-sign-box"><div class="sj-sign-title">Dibuat</div><div class="sj-sign-line">Admin Gudang</div></div>
+              <div class="sj-sign-box"><div class="sj-sign-title">Diperiksa</div><div class="sj-sign-line">Checker</div></div>
+              <div class="sj-sign-box"><div class="sj-sign-title">Dibawa</div><div class="sj-sign-line">Driver</div></div>
+              <div class="sj-sign-box"><div class="sj-sign-title">Diterima</div><div class="sj-sign-line">${isRetain ? 'Penerima QC' : 'Penerima Toko'}</div></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function printCurrentSuratJalan() {
+      const toko = STATE.tokoList.find(t => t.id === STATE.selectedTokoId);
+      if (!toko) return;
+      document.getElementById('print-area').innerHTML = buildSuratJalanPageHtml(toko, formatPrintTimestamp());
+      window.print();
+    }
+
+    function printSelectedSuratJalan() {
+      const selected = STATE.tokoList.filter(t => STATE.selectedPrintIds.has(t.id));
+      if (selected.length === 0) {
+        showToast('Centang minimal satu toko untuk dicetak.', 'warning');
+        return;
+      }
+      const nowPrint = formatPrintTimestamp();
+      document.getElementById('print-area').innerHTML = selected.map(t => buildSuratJalanPageHtml(t, nowPrint)).join('');
+      window.print();
+    }
+
+    /* ========================================================================
+       SHARE SCREENSHOT SURAT JALAN (MULTI-CHECKBOX & SINGLE TOKO)
+       ======================================================================== */
+    function cleanupGeneratedScreenshots() {
+      (STATE.generatedScreenshots || []).forEach(item => {
+        if (item.url) URL.revokeObjectURL(item.url);
+      });
+      STATE.generatedScreenshots = [];
+    }
+
+    function shareSelectedScreenshots() {
+      const selected = STATE.tokoList.filter(t => STATE.selectedPrintIds.has(t.id));
+      if (selected.length === 0) {
+        showToast('Centang minimal satu toko untuk dibagikan.', 'warning');
+        return;
+      }
+      generateAndShareScreenshots(selected, 'btn-share-selected');
+    }
+
+    function shareCurrentScreenshot() {
+      const toko = STATE.tokoList.find(t => t.id === STATE.selectedTokoId);
+      if (!toko) return;
+      generateAndShareScreenshots([toko], 'btn-share-current');
+    }
+
+    async function generateAndShareScreenshots(tokoList, triggerBtnId) {
+      if (typeof html2canvas === 'undefined') {
+        showToast('Library screenshot belum termuat. Periksa koneksi internet.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById(triggerBtnId);
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Membuat Screenshot...';
+      }
+
+      const stage = document.getElementById('screenshot-stage');
+      const nowPrint = formatPrintTimestamp();
+      cleanupGeneratedScreenshots();
+
+      try {
+        const results = [];
+        for (let i = 0; i < tokoList.length; i++) {
+          const toko = tokoList[i];
+          if (btn && tokoList.length > 1) {
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses ' + (i + 1) + '/' + tokoList.length + '...';
+          }
+
+          stage.innerHTML = buildSuratJalanPageHtml(toko, nowPrint);
+          const canvas = await html2canvas(stage, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false
+          });
+
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+          if (!blob) continue;
+
+          const safeToko = String(toko.tujuanToko || 'Toko').replace(/[^a-zA-Z0-9_-]+/g, '_');
+          const filename = 'Surat_Jalan_' + safeToko + '_' + (toko.tanggalFpp || 'FPP') + '.png';
+          const file = new File([blob], filename, { type: 'image/png' });
+          const url = URL.createObjectURL(blob);
+
+          results.push({
+            file: file,
+            blob: blob,
+            url: url,
+            filename: filename,
+            tokoName: toko.tujuanToko,
+            noFpp: toko.noFpp
+          });
+        }
+
+        stage.innerHTML = '';
+        if (results.length === 0) {
+          showToast('Gagal membuat gambar screenshot.', 'error');
+          return;
+        }
+
+        STATE.generatedScreenshots = results;
+
+        // Coba langsung buka Native Share Sheet (Android / iOS / Browser Modern)
+        const files = results.map(r => r.file);
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: files })) {
+          try {
+            await navigator.share({
+              files: files,
+              title: 'Surat Jalan BasahanCheck DC (' + STATE.activeDate + ')',
+              text: 'Surat Jalan Kiriman Basahan (' + results.map(r => r.tokoName).join(', ') + ')'
+            });
+            showToast('Screenshot berhasil dibagikan!', 'success');
+            return;
+          } catch (shareErr) {
+            // Jika user menekan Batal pada dialog share bawaan HP
+            if (shareErr && shareErr.name === 'AbortError') return;
+            // Jika gagal karena timeout gesture (mis. iOS), tampilkan modal pratinjau agar bisa klik Bagikan Sekarang
+          }
+        }
+
+        // Fallback Desktop / Pratinjau Interaktif
+        openScreenshotModal();
+      } catch (err) {
+        stage.innerHTML = '';
+        showToast('Gagal memproses screenshot: ' + err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.innerHTML = originalHtml;
+          btn.disabled = (triggerBtnId === 'btn-share-selected') ? (STATE.selectedPrintIds.size === 0) : false;
+        }
+      }
+    }
+
+    function openScreenshotModal() {
+      const list = STATE.generatedScreenshots || [];
+      document.getElementById('ss-modal-sub').textContent = list.length + ' gambar Surat Jalan siap dibagikan atau diunduh';
+      document.getElementById('ss-preview-list').innerHTML = list.map((item, idx) => `
+        <div class="ss-preview-card">
+          <img src="${item.url}" alt="${escapeHtml(item.tokoName)}">
+          <div class="ss-preview-foot">
+            <div>
+              <div>${escapeHtml(item.tokoName)}</div>
+              <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">${escapeHtml(item.noFpp)}</span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="downloadSingleScreenshot(${idx})">
+              <i class="fa-solid fa-download"></i> Unduh PNG
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const files = list.map(r => r.file);
+      const canNativeShare = Boolean(navigator.share && navigator.canShare && navigator.canShare({ files: files }));
+      document.getElementById('btn-ss-native-share').classList.toggle('hidden', !canNativeShare);
+      document.getElementById('modal-screenshot').classList.remove('hidden');
+    }
+
+    function closeScreenshotModal() {
+      closeModal('modal-screenshot');
+    }
+
+    async function triggerNativeShareNow() {
+      const list = STATE.generatedScreenshots || [];
+      if (list.length === 0) return;
+      const files = list.map(r => r.file);
+      try {
+        await navigator.share({
+          files: files,
+          title: 'Surat Jalan BasahanCheck DC (' + STATE.activeDate + ')',
+          text: 'Surat Jalan Kiriman Basahan (' + list.map(r => r.tokoName).join(', ') + ')'
+        });
+        showToast('Screenshot berhasil dibagikan!', 'success');
+        closeScreenshotModal();
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Tidak dapat membuka menu share: ' + err.message, 'warning');
+        }
+      }
+    }
+
+    function downloadSingleScreenshot(idx) {
+      const item = (STATE.generatedScreenshots || [])[idx];
+      if (!item) return;
+      const a = document.createElement('a');
+      a.href = item.url;
+      a.download = item.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function downloadAllScreenshots() {
+      const list = STATE.generatedScreenshots || [];
+      list.forEach((_, idx) => {
+        setTimeout(() => downloadSingleScreenshot(idx), idx * 250);
+      });
+      showToast('Mengunduh ' + list.length + ' file PNG...', 'success');
+    }
+
+    /* INISIALISASI */
+    window.addEventListener('DOMContentLoaded', bootstrapAuth);
+  </script>
+</body>
+</html>
