@@ -1717,7 +1717,7 @@
             <button type="button" id="btn-chiller-auto-ctn" class="btn btn-outline btn-sm hidden" onclick="autoFillChillerCtn()" title="Otomatis pecah target ke Karton (isi 12) + sisa">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Ctn
             </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addTrolleyRow('', 'T')">
+            <button type="button" class="btn btn-outline btn-sm" onclick="addTrolleyRow('', 'T', true)">
               <i class="fa-solid fa-plus"></i> Tambah Baris
             </button>
           </div>
@@ -1792,7 +1792,7 @@
             <button type="button" id="btn-mobil-auto-ctn" class="btn btn-outline btn-sm hidden" onclick="autoFillMobilCtn()" title="Otomatis pecah target ke Karton (isi 12) + sisa">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Ctn
             </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addMobilRow('', 'T')">
+            <button type="button" class="btn btn-outline btn-sm" onclick="addMobilRow('', 'T', true)">
               <i class="fa-solid fa-plus"></i> Tambah Baris
             </button>
           </div>
@@ -2273,13 +2273,7 @@
       document.documentElement.setAttribute('data-theme', saved);
       updateThemeIcons(saved);
     }
-    function toggleTheme() {
-      const cur = document.documentElement.getAttribute('data-theme');
-      const next = cur === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('BSH_THEME', next);
-      updateThemeIcons(next);
-    }
+
     function updateThemeIcons(theme) {
       const cls = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
       const i1 = document.getElementById('login-theme-ico');
@@ -2288,31 +2282,59 @@
       if (i2) i2.className = cls;
     }
 
-    /* LOGIN & SESI */
-    function checkCaps(e) {
-      const warn = document.getElementById('caps-warn');
-      if (e.getModifierState && e.getModifierState('CapsLock')) warn.classList.remove('hidden');
-      else warn.classList.add('hidden');
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('BSH_THEME', next);
+      updateThemeIcons(next);
     }
 
     function togglePassVisibility(inputId, btn) {
       const inp = document.getElementById(inputId);
+      if (!inp) return;
       const isPass = inp.type === 'password';
       inp.type = isPass ? 'text' : 'password';
       btn.innerHTML = isPass ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
     }
 
+    function checkCaps(e) {
+      const warn = document.getElementById('caps-warn');
+      if (!warn) return;
+      const caps = e.getModifierState && e.getModifierState('CapsLock');
+      warn.classList.toggle('hidden', !caps);
+    }
+
+    /* AUTENTIKASI & BOOTSTRAP */
+    async function bootstrapAuth() {
+      initTheme();
+      if (!STATE.token) return;
+      try {
+        const res = await gasCall('apiVerifySession', STATE.token);
+        if (res && res.ok && res.user) {
+          STATE.user = res.user;
+          enterApp();
+        } else {
+          localStorage.removeItem('BSH_TOKEN');
+          STATE.token = '';
+        }
+      } catch (err) {
+        localStorage.removeItem('BSH_TOKEN');
+        STATE.token = '';
+      }
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-login-submit');
-      const user = document.getElementById('login-user').value.trim();
-      const pass = document.getElementById('login-pass').value;
+      const username = document.getElementById('login-user').value.trim();
+      const password = document.getElementById('login-pass').value;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa...';
       try {
-        const res = await gasCall('apiLogin', user, pass);
+        const res = await gasCall('apiLogin', username, password);
         if (!res.ok) {
-          showToast(res.error || 'Login gagal', 'error');
+          showToast(res.error || 'Login gagal.', 'error');
           return;
         }
         STATE.token = res.token;
@@ -2324,23 +2346,6 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem';
-      }
-    }
-
-    async function bootstrapAuth() {
-      initTheme();
-      if (!STATE.token) return;
-      try {
-        const res = await gasCall('apiVerifySession', STATE.token);
-        if (res.ok && res.user) {
-          STATE.user = res.user;
-          enterApp();
-        } else {
-          localStorage.removeItem('BSH_TOKEN');
-          STATE.token = '';
-        }
-      } catch (e) {
-        localStorage.removeItem('BSH_TOKEN');
       }
     }
 
@@ -3211,7 +3216,7 @@
       document.getElementById('modal-chiller').classList.remove('hidden');
     }
 
-    function addTrolleyRow(qtyVal, unitVal) {
+    function addTrolleyRow(qtyVal, unitVal, autoFocus) {
       const item = STATE.itemList.find(it => it.id === STATE.calcItemId);
       const secondUnit = getSecondUnitForItem(item);
       const activeUnit = (unitVal === secondUnit) ? secondUnit : 'T';
@@ -3224,7 +3229,7 @@
       row.innerHTML = `
         <span class="trolley-idx">#${idx}</span>
         <div class="qty-input-wrap">
-          <input type="number" class="form-control trolley-qty-inp" min="0" inputmode="numeric" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcChillerModal()">
+          <input type="number" class="form-control trolley-qty-inp" min="0" inputmode="numeric" enterkeyhint="next" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcChillerModal()" onkeydown="handleCalcEnterKey(event, 'chiller')">
           <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = 12</span>
         </div>
         <div class="unit-toggle">
@@ -3236,6 +3241,35 @@
         </button>`;
       wrap.appendChild(row);
       recalcChillerModal();
+      if (autoFocus) {
+        const inp = row.querySelector('.trolley-qty-inp');
+        if (inp) inp.focus();
+      }
+    }
+
+    function handleCalcEnterKey(e, mode) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const currentRow = e.target.closest('.trolley-row');
+      if (!currentRow) return;
+      const nextRow = currentRow.nextElementSibling;
+      const inputSelector = mode === 'mobil' ? '.mobil-qty-inp' : '.trolley-qty-inp';
+
+      if (nextRow) {
+        const nextInp = nextRow.querySelector(inputSelector);
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.select();
+          return;
+        }
+      }
+
+      const currentUnit = currentRow.dataset.unit || 'T';
+      if (mode === 'mobil') {
+        addMobilRow('', currentUnit, true);
+      } else {
+        addTrolleyRow('', currentUnit, true);
+      }
     }
 
     function setChillerRowUnit(btn, unit) {
@@ -3408,7 +3442,7 @@
       recalcMobilModal();
     }
 
-    function addMobilRow(qtyVal, unitVal) {
+    function addMobilRow(qtyVal, unitVal, autoFocus) {
       const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
       const secondUnit = getSecondUnitForItem(item);
       const activeUnit = (unitVal === secondUnit) ? secondUnit : 'T';
@@ -3421,7 +3455,7 @@
       row.innerHTML = `
         <span class="trolley-idx">#${idx}</span>
         <div class="qty-input-wrap">
-          <input type="number" class="form-control mobil-qty-inp" min="0" inputmode="numeric" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcMobilModal()">
+          <input type="number" class="form-control mobil-qty-inp" min="0" inputmode="numeric" enterkeyhint="next" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcMobilModal()" onkeydown="handleCalcEnterKey(event, 'mobil')">
           <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = 12</span>
         </div>
         <div class="unit-toggle">
@@ -3433,6 +3467,10 @@
         </button>`;
       wrap.appendChild(row);
       recalcMobilModal();
+      if (autoFocus) {
+        const inp = row.querySelector('.mobil-qty-inp');
+        if (inp) inp.focus();
+      }
     }
 
     function setMobilRowUnit(btn, unit) {
