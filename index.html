@@ -719,6 +719,25 @@
     .trolley-idx {
       width: 30px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: center;
     }
+    .qty-input-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+    .ctn-hint {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 8px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
     .unit-toggle {
       display: flex; border-radius: 12px; overflow: hidden;
       border: 1.5px solid var(--border-color); flex-shrink: 0;
@@ -1692,11 +1711,16 @@
 
         <div id="calc-status-banner" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Rincian Trolley (T) / Keranjang (K):</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="addTrolleyRow('', 'T')">
-            <i class="fa-solid fa-plus"></i> Tambah Baris
-          </button>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <span id="calc-unit-label" style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Rincian Trolley (T) / Keranjang (K):</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="btn-chiller-auto-ctn" class="btn btn-outline btn-sm hidden" onclick="autoFillChillerCtn()" title="Otomatis pecah target ke Karton (isi 12) + sisa">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Ctn
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addTrolleyRow('', 'T')">
+              <i class="fa-solid fa-plus"></i> Tambah Baris
+            </button>
+          </div>
         </div>
 
         <div id="trolley-rows-wrap"></div>
@@ -1762,11 +1786,16 @@
 
         <div id="mobil-status-banner" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Hitung Fisik di Mobil (T / K):</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="addMobilRow('', 'T')">
-            <i class="fa-solid fa-plus"></i> Tambah Baris
-          </button>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <span id="mobil-unit-label" style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Hitung Fisik di Mobil (T / K):</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="btn-mobil-auto-ctn" class="btn btn-outline btn-sm hidden" onclick="autoFillMobilCtn()" title="Otomatis pecah target ke Karton (isi 12) + sisa">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Auto Ctn
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addMobilRow('', 'T')">
+              <i class="fa-solid fa-plus"></i> Tambah Baris
+            </button>
+          </div>
         </div>
 
         <div id="mobil-rows-wrap"></div>
@@ -1883,10 +1912,13 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
           <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted);">Hitung Dus Full &amp; Recekan:</span>
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px;" onclick="autoFillCrumbleDus(112)">
+            <button type="button" id="btn-crumble-auto-336" class="btn btn-outline btn-sm hidden" style="min-height: 32px; padding: 0 10px; font-size: 11.5px;" onclick="autoFillCrumbleDus(336)">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Auto 336
+            </button>
+            <button type="button" id="btn-crumble-auto-112" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px;" onclick="autoFillCrumbleDus(112)">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Auto 112
             </button>
-            <button type="button" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px;" onclick="autoFillCrumbleDus(100)">
+            <button type="button" id="btn-crumble-auto-100" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px;" onclick="autoFillCrumbleDus(100)">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Auto 100
             </button>
             <button type="button" class="btn btn-outline btn-sm" style="min-height: 32px; padding: 0 10px; font-size: 11.5px; color: var(--rose);" onclick="resetCrumbleDus()">
@@ -1896,8 +1928,21 @@
         </div>
 
         <div class="crumble-dus-box">
+          <!-- Baris Khusus SM Matcha & Dubai: Dus Isi 336 -->
+          <div id="row-crumble-dus-336" class="crumble-dus-row hidden">
+            <div class="crumble-dus-info">
+              <strong>Dus Full (Isi 336)</strong>
+              <span id="crumble-sub-336">0 dus &times; 336 = 0 pcs</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" class="stepper-btn" onclick="stepCrumbleDus('dus336', -1)">&minus;</button>
+              <input type="number" id="crumble-dus-336" class="form-control stepper-inp" min="0" inputmode="numeric" value="0" oninput="recalcCrumbleModal()">
+              <button type="button" class="stepper-btn" onclick="stepCrumbleDus('dus336', 1)">+</button>
+            </div>
+          </div>
+
           <!-- Baris 1: Dus Isi 112 -->
-          <div class="crumble-dus-row">
+          <div id="row-crumble-dus-112" class="crumble-dus-row">
             <div class="crumble-dus-info">
               <strong>Dus Full (Isi 112)</strong>
               <span id="crumble-sub-112">0 dus &times; 112 = 0 pcs</span>
@@ -1910,7 +1955,7 @@
           </div>
 
           <!-- Baris 2: Dus Isi 100 -->
-          <div class="crumble-dus-row">
+          <div id="row-crumble-dus-100" class="crumble-dus-row">
             <div class="crumble-dus-info">
               <strong>Dus Full (Isi 100)</strong>
               <span id="crumble-sub-100">0 dus &times; 100 = 0 pcs</span>
@@ -2445,116 +2490,129 @@
     }
 
     /* ========================================================================
-       DASHBOARD & GRAFIK
+       DASHBOARD KPI & CHARTS (CHART.JS)
        ======================================================================== */
     function renderDashboard() {
-      const k = STATE.kpi;
-      const pct = k.pctProgress || 0;
+      const k = STATE.kpi || {};
+      const pct = Number(k.pctProgress || 0);
       const circ = 263.89;
-      const offset = circ - (pct / 100) * circ;
-      document.getElementById('ring-progress-circle').style.strokeDashoffset = offset;
+      const offset = circ - (circ * Math.min(100, Math.max(0, pct)) / 100);
+
+      const ringEl = document.getElementById('ring-progress-circle');
+      if (ringEl) ringEl.style.strokeDashoffset = String(offset);
       document.getElementById('kpi-pct-text').textContent = pct + '%';
       document.getElementById('dash-progress-sub').textContent =
-        (k.itemsMobilOk || 0) + ' dari ' + (k.totalItems || 0) + ' item selesai verifikasi mobil (' + STATE.activeDate + ').';
+        formatNumber(k.itemsMobilOk || 0) + ' dari ' + formatNumber(k.totalItems || 0) + ' item terverifikasi di mobil.';
 
-      document.getElementById('kpi-toko').textContent = (k.tokoSelesai || 0) + ' / ' + (k.totalToko || 0);
-      document.getElementById('kpi-chiller').textContent = (k.itemsChillerOk || 0) + ' / ' + (k.totalItems || 0);
+      document.getElementById('kpi-toko').textContent = formatNumber(k.tokoSelesai || 0) + ' / ' + formatNumber(k.totalToko || 0);
+      document.getElementById('kpi-chiller').textContent = formatNumber(k.itemsChillerOk || 0) + ' / ' + formatNumber(k.totalItems || 0);
       document.getElementById('kpi-qty').textContent = formatNumber(k.totalTargetQty || 0);
-      document.getElementById('kpi-selisih').textContent = k.itemsSelisih || 0;
+      document.getElementById('kpi-selisih').textContent = formatNumber(k.itemsSelisih || 0);
 
-      const sortedToko = [...STATE.tokoList].sort((a, b) => b.totalTargetQty - a.totalTargetQty).slice(0, 8);
-      const ctxVol = document.getElementById('chart-volume').getContext('2d');
-      if (STATE.charts.vol) STATE.charts.vol.destroy();
-      STATE.charts.vol = new Chart(ctxVol, {
-        type: 'bar',
-        data: {
-          labels: sortedToko.map(t => t.tujuanToko.length > 14 ? t.tujuanToko.slice(0, 14) + '..' : t.tujuanToko),
-          datasets: [{
-            label: 'Target PCS/BOX',
-            data: sortedToko.map(t => t.totalTargetQty),
-            backgroundColor: '#5B5CE6',
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.15)' } }, x: { grid: { display: false } } }
-        }
-      });
+      renderCharts();
+    }
 
-      const belum = Math.max(0, (k.totalItems || 0) - (k.itemsChillerOk || 0));
-      const chillerOnly = Math.max(0, (k.itemsChillerOk || 0) - (k.itemsMobilOk || 0) - (k.itemsSelisih || 0));
-      const ctxSt = document.getElementById('chart-status').getContext('2d');
-      if (STATE.charts.status) STATE.charts.status.destroy();
-      STATE.charts.status = new Chart(ctxSt, {
-        type: 'doughnut',
-        data: {
-          labels: ['Selesai Mobil', 'Siap di Chiller', 'Selisih', 'Belum Dicek'],
-          datasets: [{
-            data: [k.itemsMobilOk || 0, chillerOnly, k.itemsSelisih || 0, belum],
-            backgroundColor: ['#10B981', '#5B5CE6', '#EF4444', '#CBD5E1'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false, cutout: '68%',
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
-        }
-      });
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const sortedToko = [...(STATE.tokoList || [])]
+        .sort((a, b) => Number(b.totalTargetQty || 0) - Number(a.totalTargetQty || 0))
+        .slice(0, 8);
+
+      const volCanvas = document.getElementById('chart-volume');
+      if (volCanvas) {
+        if (STATE.charts.vol) STATE.charts.vol.destroy();
+        STATE.charts.vol = new Chart(volCanvas, {
+          type: 'bar',
+          data: {
+            labels: sortedToko.map(t => String(t.tujuanToko || '').slice(0, 14)),
+            datasets: [{
+              label: 'Target Qty',
+              data: sortedToko.map(t => Number(t.totalTargetQty || 0)),
+              backgroundColor: '#5B5CE6',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.16)' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const k = STATE.kpi || {};
+      const total = Number(k.totalItems || 0);
+      const mobilOk = Number(k.itemsMobilOk || 0);
+      const selisih = Number(k.itemsSelisih || 0);
+      const chillerOnly = Math.max(0, Number(k.itemsChillerOk || 0) - mobilOk);
+      const belum = Math.max(0, total - mobilOk - selisih - chillerOnly);
+
+      const stCanvas = document.getElementById('chart-status');
+      if (stCanvas) {
+        if (STATE.charts.status) STATE.charts.status.destroy();
+        STATE.charts.status = new Chart(stCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['Mobil Sesuai', 'Chiller OK', 'Selisih', 'Belum'],
+            datasets: [{
+              data: [mobilOk, chillerOnly, selisih, belum],
+              backgroundColor: ['#10B981', '#0EA5E9', '#EF4444', '#CBD5E1'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
     }
 
     /* ========================================================================
-       GRID TOKO, CHECKBOX PILIH CETAK PDF & DETAIL ITEM
+       DAFTAR KARTU TOKO, FILTER & MULTI-CHECKBOX CETAK / SHARE
        ======================================================================== */
     function setTokoFilter(filter, btn) {
       STATE.tokoFilter = filter;
       document.querySelectorAll('#toko-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       renderTokoGrid();
     }
 
     function getFilteredTokoList() {
-      const q = (document.getElementById('toko-search').value || '').toLowerCase();
-      return STATE.tokoList.filter(t => {
-        const matchQ = !q || t.tujuanToko.toLowerCase().includes(q) || t.noFpp.toLowerCase().includes(q);
-        if (!matchQ) return false;
+      const q = (document.getElementById('toko-search')?.value || '').trim().toLowerCase();
+      return (STATE.tokoList || []).filter(t => {
+        if (q) {
+          const matchName = String(t.tujuanToko || '').toLowerCase().indexOf(q) !== -1;
+          const matchFpp = String(t.noFpp || '').toLowerCase().indexOf(q) !== -1;
+          if (!matchName && !matchFpp) return false;
+        }
         if (STATE.tokoFilter === 'BELUM') return t.statusChiller === 'Belum';
         if (STATE.tokoFilter === 'CHILLER_OK') return t.statusChiller === 'OK' && t.statusMobil !== 'Sesuai';
-        if (STATE.tokoFilter === 'SELISIH') return t.statusMobil === 'Selisih' || t.selisihCount > 0;
+        if (STATE.tokoFilter === 'SELISIH') return Number(t.selisihCount || 0) > 0 || t.statusMobil === 'Selisih';
         if (STATE.tokoFilter === 'SELESAI') return t.statusMobil === 'Sesuai';
         return true;
       });
     }
 
-    function updatePrintSelectBar() {
-      const visible = getFilteredTokoList();
-      const count = STATE.selectedPrintIds.size;
-      const badge = document.getElementById('print-selected-badge');
-      const btnPrint = document.getElementById('btn-print-selected');
-      const btnShare = document.getElementById('btn-share-selected');
-      const btnClear = document.getElementById('btn-clear-print-sel');
-      const chkAll = document.getElementById('chk-select-all-print');
-
-      badge.textContent = count + ' dipilih';
-      btnPrint.disabled = (count === 0);
-      if (btnShare) btnShare.disabled = (count === 0);
-      btnClear.classList.toggle('hidden', count === 0);
-
-      const allVisibleSelected = visible.length > 0 && visible.every(t => STATE.selectedPrintIds.has(t.id));
-      chkAll.checked = allVisibleSelected;
-    }
-
-    function toggleTokoPrintCheckbox(kirimanId, isChecked) {
-      if (isChecked) STATE.selectedPrintIds.add(kirimanId);
+    function togglePrintSelect(kirimanId, checked) {
+      if (checked) STATE.selectedPrintIds.add(kirimanId);
       else STATE.selectedPrintIds.delete(kirimanId);
       renderTokoGrid();
     }
 
-    function toggleSelectAllPrint(isChecked) {
-      const visible = getFilteredTokoList();
-      visible.forEach(t => {
-        if (isChecked) STATE.selectedPrintIds.add(t.id);
+    function toggleSelectAllPrint(checked) {
+      const filtered = getFilteredTokoList();
+      filtered.forEach(t => {
+        if (checked) STATE.selectedPrintIds.add(t.id);
         else STATE.selectedPrintIds.delete(t.id);
       });
       renderTokoGrid();
@@ -2565,41 +2623,60 @@
       renderTokoGrid();
     }
 
-    function renderTokoGrid() {
-      const container = document.getElementById('toko-grid');
-      const list = getFilteredTokoList();
-      updatePrintSelectBar();
+    function updatePrintSelectionBar(filtered) {
+      const count = STATE.selectedPrintIds.size;
+      const badge = document.getElementById('print-selected-badge');
+      const chkAll = document.getElementById('chk-select-all-print');
+      const btnClear = document.getElementById('btn-clear-print-sel');
+      const btnShare = document.getElementById('btn-share-selected');
+      const btnPrint = document.getElementById('btn-print-selected');
 
-      if (list.length === 0) {
-        container.innerHTML = '<div class="card" style="grid-column: 1/-1; text-align: center; padding: 42px 20px; color: var(--text-muted);"><i class="fa-solid fa-box-open" style="font-size: 32px; margin-bottom: 10px;"></i><p style="font-weight: 700;">Tidak ada data kiriman toko untuk tanggal ' + escapeHtml(STATE.activeDate) + '.</p></div>';
+      if (badge) badge.textContent = count + ' dipilih';
+      if (btnClear) btnClear.classList.toggle('hidden', count === 0);
+      if (btnShare) btnShare.disabled = (count === 0);
+      if (btnPrint) btnPrint.disabled = (count === 0);
+      if (chkAll) {
+        chkAll.checked = filtered.length > 0 && filtered.every(t => STATE.selectedPrintIds.has(t.id));
+      }
+    }
+
+    function renderTokoGrid() {
+      const grid = document.getElementById('toko-grid');
+      if (!grid) return;
+      const filtered = getFilteredTokoList();
+      updatePrintSelectionBar(filtered);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="card" style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--text-muted); font-size: 13.5px;">Tidak ada data kiriman toko untuk filter atau tanggal ini.</div>';
         return;
       }
 
-      container.innerHTML = list.map(t => {
-        const pct = t.totalItem > 0 ? Math.round((t.mobilOk / t.totalItem) * 100) : 0;
-        const pctChiller = t.totalItem > 0 ? Math.round((t.chillerOk / t.totalItem) * 100) : 0;
-        const isSelisih = t.statusMobil === 'Selisih';
+      grid.innerHTML = filtered.map(t => {
+        const totalItem = Number(t.totalItem || 0);
+        const pct = totalItem > 0 ? Math.round((Number(t.mobilOk || 0) / totalItem) * 100) : 0;
+        const pctChiller = totalItem > 0 ? Math.round((Number(t.chillerOk || 0) / totalItem) * 100) : 0;
         const isDone = t.statusMobil === 'Sesuai';
+        const isSelisih = Number(t.selisihCount || 0) > 0 || t.statusMobil === 'Selisih';
         const isChecked = STATE.selectedPrintIds.has(t.id);
 
         const chBadge = t.statusChiller === 'OK'
           ? '<span class="badge badge-sky"><i class="fa-solid fa-snowflake"></i> Chiller OK</span>'
-          : '<span class="badge badge-muted">Chiller ' + t.chillerOk + '/' + t.totalItem + '</span>';
+          : (t.statusChiller === 'Proses'
+            ? '<span class="badge badge-amber"><i class="fa-solid fa-snowflake"></i> Chiller ' + t.chillerOk + '/' + totalItem + '</span>'
+            : '<span class="badge badge-muted">Chiller: Belum</span>');
 
         const mbBadge = isDone
-          ? '<span class="badge badge-emerald"><i class="fa-solid fa-check-double"></i> Selesai</span>'
-          : (isSelisih ? '<span class="badge badge-rose"><i class="fa-solid fa-triangle-exclamation"></i> Selisih!</span>'
-          : '<span class="badge badge-amber">Mobil ' + t.mobilOk + '/' + t.totalItem + '</span>');
+          ? '<span class="badge badge-emerald"><i class="fa-solid fa-check-double"></i> Mobil Sesuai</span>'
+          : (isSelisih
+            ? '<span class="badge badge-rose"><i class="fa-solid fa-triangle-exclamation"></i> Ada Selisih</span>'
+            : '<span class="badge badge-muted">Mobil: ' + t.mobilOk + '/' + totalItem + '</span>');
 
         return `
           <div class="toko-card ${isSelisih ? 'has-selisih' : ''} ${isChecked ? 'is-checked' : ''}" onclick="openTokoDetail('${escapeHtml(t.id)}')">
             <div class="toko-card-head">
               <div class="toko-head-left">
                 <label class="toko-chk-hitarea" onclick="event.stopPropagation()">
-                  <input type="checkbox" class="custom-chk"
-                    ${isChecked ? 'checked' : ''}
-                    onchange="toggleTokoPrintCheckbox('${escapeHtml(t.id)}', this.checked)"
-                    title="Centang untuk cetak PDF">
+                  <input type="checkbox" class="custom-chk" ${isChecked ? 'checked' : ''} onchange="togglePrintSelect('${escapeHtml(t.id)}', this.checked)">
                 </label>
                 <div>
                   <div class="toko-title">${escapeHtml(t.tujuanToko)}</div>
@@ -2902,427 +2979,25 @@
     }
 
     /* ========================================================================
-       KALKULATOR TROLLEY (T) & KERANJANG (K) — CHECKER CHILLER
+       KALKULATOR CEK CRUMBLE (DUS 336 / 112 / 100 + RECEKAN — MOBIL & LEADER)
        ======================================================================== */
-    function openChillerCalculator(itemId) {
-      const it = STATE.itemList.find(x => x.id === itemId);
-      if (!it) return;
-      STATE.calcItemId = itemId;
-
-      document.getElementById('calc-item-title').textContent = it.namaItem;
-      document.getElementById('calc-item-sub').textContent = it.tujuanToko + ' • ' + it.sku;
-      document.getElementById('calc-target').textContent = formatNumber(it.targetQty);
-
-      const wrap = document.getElementById('trolley-rows-wrap');
-      wrap.innerHTML = '';
-
-      let parsed = [];
-      try { parsed = JSON.parse(it.rincianChillerJson || '[]'); } catch (e) { parsed = []; }
-      if (parsed.length === 0) {
-        addTrolleyRow('', 'T');
-      } else {
-        parsed.forEach(r => addTrolleyRow(r.qty, r.unit || 'T'));
-      }
-      recalcTrolleyModal();
-      document.getElementById('modal-chiller').classList.remove('hidden');
+    function isCrumble336(namaPelengkap) {
+      const low = String(namaPelengkap || '').toLowerCase();
+      return low.indexOf('personal') !== -1 || low.indexOf('dubai') !== -1 || low.indexOf('sm matcha') !== -1;
     }
 
-    function addTrolleyRow(qtyVal, unitVal) {
-      const wrap = document.getElementById('trolley-rows-wrap');
-      const idx = wrap.children.length + 1;
-      const row = document.createElement('div');
-      row.className = 'trolley-row';
-      row.innerHTML = `
-        <span class="trolley-idx">#${idx}</span>
-        <input type="number" class="form-control trolley-qty-inp" min="0" inputmode="numeric" placeholder="Qty (misal 192)" value="${qtyVal !== '' ? qtyVal : ''}" oninput="recalcTrolleyModal()">
-        <div class="unit-toggle" data-unit="${unitVal === 'K' ? 'K' : 'T'}">
-          <button type="button" class="unit-btn ${unitVal !== 'K' ? 'active' : ''}" onclick="setRowUnit(this, 'T')">T</button>
-          <button type="button" class="unit-btn ${unitVal === 'K' ? 'active' : ''}" onclick="setRowUnit(this, 'K')">K</button>
-        </div>
-        <button type="button" class="icon-btn" style="width: 40px; height: 44px; color: var(--rose); flex-shrink:0;" onclick="removeTrolleyRow(this)">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      `;
-      wrap.appendChild(row);
-      recalcTrolleyModal();
-    }
-
-    function setRowUnit(btn, unit) {
-      const toggle = btn.parentElement;
-      toggle.dataset.unit = unit;
-      toggle.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      recalcTrolleyModal();
-    }
-
-    function removeTrolleyRow(btn) {
-      const wrap = document.getElementById('trolley-rows-wrap');
-      btn.parentElement.remove();
-      if (wrap.children.length === 0) addTrolleyRow('', 'T');
-      Array.from(wrap.children).forEach((el, i) => {
-        el.querySelector('.trolley-idx').textContent = '#' + (i + 1);
-      });
-      recalcTrolleyModal();
-    }
-
-    function collectTrolleyRows() {
-      const rows = [];
-      document.querySelectorAll('#trolley-rows-wrap .trolley-row').forEach(el => {
-        const qty = Math.max(0, Math.floor(Number(el.querySelector('.trolley-qty-inp').value) || 0));
-        const unit = el.querySelector('.unit-toggle').dataset.unit || 'T';
-        if (qty > 0) rows.push({ qty, unit });
-      });
-      return rows;
-    }
-
-    function recalcTrolleyModal() {
-      const it = STATE.itemList.find(x => x.id === STATE.calcItemId);
-      if (!it) return;
-      const target = Number(it.targetQty || 0);
-      const rows = collectTrolleyRows();
-      const total = rows.reduce((s, r) => s + r.qty, 0);
-      const diff = total - target;
-
-      document.getElementById('calc-total').textContent = formatNumber(total);
-      const diffEl = document.getElementById('calc-diff');
-      diffEl.textContent = (diff > 0 ? '+' : '') + formatNumber(diff);
-      diffEl.style.color = diff === 0 ? 'var(--emerald)' : (diff < 0 ? 'var(--amber)' : 'var(--rose)');
-
-      const banner = document.getElementById('calc-status-banner');
-      if (total === 0) {
-        banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
-        banner.innerHTML = 'Masukkan jumlah per Trolley (T) atau Keranjang (K)';
-      } else if (diff === 0) {
-        banner.style.background = 'var(--emerald-soft)'; banner.style.color = 'var(--emerald)';
-        banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> SESUAI TARGET FPP! Siap muat ke mobil.';
-      } else if (diff < 0) {
-        banner.style.background = 'var(--amber-soft)'; banner.style.color = 'var(--amber)';
-        banner.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> KURANG ' + formatNumber(Math.abs(diff)) + ' ' + escapeHtml(it.satuan) + ' lagi.';
-      } else {
-        banner.style.background = 'var(--rose-soft)'; banner.style.color = 'var(--rose)';
-        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> KELEBIHAN +' + formatNumber(diff) + ' ' + escapeHtml(it.satuan) + ' dari FPP!';
-      }
-
-      const formula = rows.map(r => r.qty + ' ' + r.unit).join(' + ');
-      document.getElementById('calc-formula-preview').textContent = formula || 'Belum ada input';
-    }
-
-    async function submitChillerCheck() {
-      const btn = document.getElementById('btn-save-chiller');
-      const rincian = collectTrolleyRows();
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-      try {
-        const res = await gasCall('apiSaveChillerCheck', STATE.token, {
-          itemId: STATE.calcItemId,
-          rincian: rincian
-        });
-        if (!res.ok) { showToast(res.error, 'error'); return; }
-        closeModal('modal-chiller');
-        showToast('Hitungan Chiller tersimpan (' + (res.formatKeranjang || '0') + ')', 'success');
-        await refreshWorkspace(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Simpan Hitungan Chiller';
-      }
-    }
-
-    /* ========================================================================
-       KALKULATOR HITUNG ULANG — CHECKER MOBIL
-       (Otomatis kunci tombol Selesai kecuali totalMobil === targetQty)
-       ======================================================================== */
-    function openMobilCalculator(itemId) {
-      const it = STATE.itemList.find(x => x.id === itemId);
-      if (!it) return;
-      STATE.mobilItemId = itemId;
-
-      document.getElementById('mobil-item-title').textContent = it.namaItem;
-      document.getElementById('mobil-item-sub').textContent = it.tujuanToko + ' • ' + it.sku;
-      document.getElementById('mobil-rincian-chiller').textContent = it.formatKeranjang || '-';
-      document.getElementById('mobil-calc-target').textContent = formatNumber(it.targetQty);
-      document.getElementById('mobil-catatan').value = it.statusMobil === 'Selisih' ? (it.catatanMobil || '') : '';
-
-      // Otomatis tampilkan rincian T/K yang sudah dibuat oleh Checker Chiller
-      copyChillerToMobilRows();
-      document.getElementById('modal-mobil').classList.remove('hidden');
-    }
-
-    function copyChillerToMobilRows() {
-      const it = STATE.itemList.find(x => x.id === STATE.mobilItemId);
-      const wrap = document.getElementById('mobil-rows-wrap');
-      wrap.innerHTML = '';
-
-      let parsed = [];
-      if (it && it.rincianChillerJson) {
-        try { parsed = JSON.parse(it.rincianChillerJson || '[]'); } catch (e) { parsed = []; }
-      }
-
-      if (parsed.length > 0) {
-        parsed.forEach(r => addMobilRow(r.qty, r.unit || 'T'));
-      } else {
-        addMobilRow('', 'T');
-      }
-      recalcMobilModal();
-    }
-
-    function clearMobilRows() {
-      const wrap = document.getElementById('mobil-rows-wrap');
-      wrap.innerHTML = '';
-      addMobilRow('', 'T');
-      recalcMobilModal();
-    }
-
-    function addMobilRow(qtyVal, unitVal) {
-      const wrap = document.getElementById('mobil-rows-wrap');
-      const idx = wrap.children.length + 1;
-      const row = document.createElement('div');
-      row.className = 'trolley-row';
-      row.innerHTML = `
-        <span class="trolley-idx">#${idx}</span>
-        <input type="number" class="form-control mobil-qty-inp" min="0" inputmode="numeric" placeholder="Qty di mobil (misal 192)" value="${qtyVal !== '' ? qtyVal : ''}" oninput="recalcMobilModal()">
-        <div class="unit-toggle" data-unit="${unitVal === 'K' ? 'K' : 'T'}">
-          <button type="button" class="unit-btn ${unitVal !== 'K' ? 'active' : ''}" onclick="setMobilRowUnit(this, 'T')">T</button>
-          <button type="button" class="unit-btn ${unitVal === 'K' ? 'active' : ''}" onclick="setMobilRowUnit(this, 'K')">K</button>
-        </div>
-        <button type="button" class="icon-btn" style="width: 40px; height: 44px; color: var(--rose); flex-shrink:0;" onclick="removeMobilRow(this)">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      `;
-      wrap.appendChild(row);
-      recalcMobilModal();
-    }
-
-    function setMobilRowUnit(btn, unit) {
-      const toggle = btn.parentElement;
-      toggle.dataset.unit = unit;
-      toggle.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      recalcMobilModal();
-    }
-
-    function removeMobilRow(btn) {
-      const wrap = document.getElementById('mobil-rows-wrap');
-      btn.parentElement.remove();
-      if (wrap.children.length === 0) addMobilRow('', 'T');
-      Array.from(wrap.children).forEach((el, i) => {
-        el.querySelector('.trolley-idx').textContent = '#' + (i + 1);
-      });
-      recalcMobilModal();
-    }
-
-    function collectMobilRows() {
-      const rows = [];
-      document.querySelectorAll('#mobil-rows-wrap .trolley-row').forEach(el => {
-        const qty = Math.max(0, Math.floor(Number(el.querySelector('.mobil-qty-inp').value) || 0));
-        const unit = el.querySelector('.unit-toggle').dataset.unit || 'T';
-        if (qty > 0) rows.push({ qty, unit });
-      });
-      return rows;
-    }
-
-    function recalcMobilModal() {
-      const it = STATE.itemList.find(x => x.id === STATE.mobilItemId);
-      if (!it) return;
-      const target = Number(it.targetQty || 0);
-      const rows = collectMobilRows();
-      const total = rows.reduce((s, r) => s + r.qty, 0);
-      const diff = total - target;
-
-      document.getElementById('mobil-calc-total').textContent = formatNumber(total);
-      const diffEl = document.getElementById('mobil-calc-diff');
-      diffEl.textContent = (diff > 0 ? '+' : '') + formatNumber(diff);
-      diffEl.style.color = diff === 0 ? 'var(--emerald)' : (diff < 0 ? 'var(--amber)' : 'var(--rose)');
-
-      const banner = document.getElementById('mobil-status-banner');
-      const selisihFields = document.getElementById('mobil-selisih-fields');
-      const btnSave = document.getElementById('btn-save-mobil');
-
-      if (total === 0) {
-        STATE.mobilMode = 'Sesuai';
-        banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
-        banner.innerHTML = 'Hitung ulang fisik muatan per Trolley (T) / Keranjang (K)';
-        selisihFields.classList.add('hidden');
-        btnSave.disabled = true;
-        btnSave.className = 'btn btn-emerald';
-        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai FPP)';
-      } else if (diff === 0) {
-        STATE.mobilMode = 'Sesuai';
-        banner.style.background = 'var(--emerald-soft)'; banner.style.color = 'var(--emerald)';
-        banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> HITUNGAN MOBIL SESUAI FPP! Klik Selesai untuk konfirmasi.';
-        selisihFields.classList.add('hidden');
-        btnSave.disabled = false;
-        btnSave.className = 'btn btn-emerald';
-        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai FPP)';
-      } else {
-        STATE.mobilMode = 'Selisih';
-        banner.style.background = 'var(--rose-soft)'; banner.style.color = 'var(--rose)';
-        const ket = diff < 0 ? ('KURANG ' + formatNumber(Math.abs(diff))) : ('LEBIH +' + formatNumber(diff));
-        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + ket + ' ' + escapeHtml(it.satuan) + ' — Tidak bisa diselesaikan! Laporkan selisih ke Chiller.';
-        selisihFields.classList.remove('hidden');
-        btnSave.disabled = false;
-        btnSave.className = 'btn btn-rose';
-        btnSave.innerHTML = '<i class="fa-solid fa-bell"></i> Lapor Selisih ke Chiller';
-      }
-
-      const formula = rows.map(r => r.qty + ' ' + r.unit).join(' + ');
-      document.getElementById('mobil-formula-preview').textContent = formula || 'Belum ada hitungan mobil';
-    }
-
-    async function submitMobilCheck() {
-      const btn = document.getElementById('btn-save-mobil');
-      const rincian = collectMobilRows();
-      const totalMobil = rincian.reduce((s, r) => s + r.qty, 0);
-      const payload = {
-        itemId: STATE.mobilItemId,
-        action: STATE.mobilMode,
-        rincian: rincian,
-        totalMobil: totalMobil,
-        catatanMobil: document.getElementById('mobil-catatan').value.trim()
-      };
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-      try {
-        const res = await gasCall('apiSaveMobilCheck', STATE.token, payload);
-        if (!res.ok) { showToast(res.error, 'error'); return; }
-        closeModal('modal-mobil');
-        if (STATE.mobilMode === 'Selisih') {
-          showToast('Selisih dilaporkan! Notifikasi terkirim ke Checker Chiller.', 'warning');
-        } else {
-          showToast('Verifikasi Mobil SELESAI & SESUAI FPP!', 'success');
-        }
-        await refreshWorkspace(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        recalcMobilModal();
-      }
-    }
-
-    /* ========================================================================
-       MODAL CEK CRUMBLE / PELENGKAP & PREMIX (CHILLER & MOBIL)
-       ======================================================================== */
-    function openPelengkapModal(kirimanId, namaPelengkap, qtyTarget, mode) {
-      const toko = STATE.tokoList.find(t => t.id === kirimanId);
-      if (!toko) return;
-      const checkMap = getPelengkapCheckMap(toko);
-      const prev = checkMap[namaPelengkap] || {};
-      const isPremix = isPremixName(namaPelengkap);
-      const autoCtn = isPremix ? (computePremixKarton(qtyTarget) + ' ctn') : '';
-
-      STATE.pelengkapCtx = {
-        kirimanId: kirimanId,
-        namaPelengkap: namaPelengkap,
-        qtyTarget: qtyTarget,
-        mode: mode,
-        mobilAction: prev.statusMobil === 'Selisih' ? 'Selisih' : 'Sesuai'
-      };
-
-      document.getElementById('plg-modal-title').textContent = (mode === 'chiller' ? 'Cek Chiller: ' : 'Cek Mobil: ') + namaPelengkap;
-      document.getElementById('plg-modal-sub').textContent = toko.tujuanToko + ' • ' + toko.noFpp;
-      document.getElementById('plg-target-qty').textContent = formatNumber(qtyTarget) + ' pc';
-      document.getElementById('plg-std-label').textContent = isPremix ? 'Konversi Premix' : 'Karton Chiller';
-      document.getElementById('plg-std-ctn').textContent = isPremix ? autoCtn : (prev.jumlahKarton || '-');
-      document.getElementById('plg-premix-hint').classList.toggle('hidden', !isPremix);
-
-      document.getElementById('plg-karton-inp').value = prev.jumlahKarton || autoCtn || '';
-      document.getElementById('plg-catatan-inp').value = (mode === 'mobil' && prev.statusMobil === 'Selisih') ? (prev.catatan || '') : '';
-
-      const isMobil = (mode === 'mobil');
-      document.getElementById('plg-mobil-toggle-wrap').classList.toggle('hidden', !isMobil);
-      if (isMobil) {
-        setPelengkapMobilMode(STATE.pelengkapCtx.mobilAction);
-      } else {
-        document.getElementById('plg-catatan-label').textContent = 'Catatan Chiller (Opsional)';
-        document.getElementById('plg-catatan-label').style.color = 'var(--text-muted)';
-        const btn = document.getElementById('btn-save-pelengkap');
-        btn.className = 'btn btn-primary';
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Simpan Chiller OK';
-      }
-
-      document.getElementById('modal-pelengkap').classList.remove('hidden');
-    }
-
-    function setPelengkapMobilMode(action) {
-      if (!STATE.pelengkapCtx) return;
-      STATE.pelengkapCtx.mobilAction = action;
-      const btnOk = document.getElementById('btn-plg-sesuai');
-      const btnErr = document.getElementById('btn-plg-selisih');
-      const btnSave = document.getElementById('btn-save-pelengkap');
-      const lbl = document.getElementById('plg-catatan-label');
-
-      if (action === 'Sesuai') {
-        btnOk.className = 'btn btn-emerald';
-        btnOk.style.color = '#fff';
-        btnErr.className = 'btn btn-outline';
-        btnErr.style.color = 'var(--rose)';
-        btnSave.className = 'btn btn-emerald';
-        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Verifikasi Sesuai (✓)';
-        lbl.textContent = 'Catatan Mobil (Opsional)';
-        lbl.style.color = 'var(--text-muted)';
-      } else {
-        btnOk.className = 'btn btn-outline';
-        btnOk.style.color = 'var(--emerald)';
-        btnErr.className = 'btn btn-rose';
-        btnErr.style.color = '#fff';
-        btnSave.className = 'btn btn-rose';
-        btnSave.innerHTML = '<i class="fa-solid fa-bell"></i> Lapor Selisih ke Chiller';
-        lbl.textContent = 'Catatan Selisih (Otomatis dikirim ke Checker Chiller)';
-        lbl.style.color = 'var(--rose)';
-      }
-    }
-
-    async function submitPelengkapCheck() {
-      if (!STATE.pelengkapCtx) return;
-      const ctx = STATE.pelengkapCtx;
-      const btn = document.getElementById('btn-save-pelengkap');
-      const origHtml = btn.innerHTML;
-      const jumlahKarton = document.getElementById('plg-karton-inp').value.trim();
-      const catatan = document.getElementById('plg-catatan-inp').value.trim();
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-      try {
-        const res = await gasCall('apiSavePelengkapCheck', STATE.token, {
-          kirimanId: ctx.kirimanId,
-          namaPelengkap: ctx.namaPelengkap,
-          qtyTarget: ctx.qtyTarget,
-          mode: ctx.mode,
-          action: ctx.mode === 'mobil' ? ctx.mobilAction : 'OK',
-          jumlahKarton: jumlahKarton,
-          catatan: catatan
-        });
-        if (!res.ok) { showToast(res.error, 'error'); return; }
-        closeModal('modal-pelengkap');
-        if (ctx.mode === 'mobil' && ctx.mobilAction === 'Selisih') {
-          showToast('Selisih pelengkap dilaporkan ke Checker Chiller!', 'warning');
-        } else {
-          showToast('Verifikasi ' + ctx.namaPelengkap + ' tersimpan!', 'success');
-        }
-        await refreshWorkspace(false);
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-      }
-    }
-
-    /* ========================================================================
-       KALKULATOR CEK CRUMBLE (DUS 112 / 100 + RECEKAN — MOBIL & LEADER)
-       ======================================================================== */
     function openCrumblePcsModal(kirimanId, namaPelengkap, qtyTarget) {
       const toko = STATE.tokoList.find(t => t.id === kirimanId);
       if (!toko) return;
       const checkMap = getPelengkapCheckMap(toko);
       const prev = checkMap[namaPelengkap] || {};
+      const use336 = isCrumble336(namaPelengkap);
 
       STATE.crumbleCtx = {
         kirimanId: kirimanId,
         namaPelengkap: namaPelengkap,
         qtyTarget: Number(qtyTarget || 0),
+        use336: use336,
         modeAction: 'Sesuai'
       };
 
@@ -3331,12 +3006,22 @@
       document.getElementById('crumble-calc-target').textContent = formatNumber(qtyTarget) + ' pcs';
       document.getElementById('crumble-catatan').value = prev.statusMobil === 'Selisih' ? (prev.catatan || '') : '';
 
+      // Tampilkan Dus 336 khusus SM Matcha & Dubai; Dus 112 & 100 untuk crumble lainnya
+      document.getElementById('row-crumble-dus-336').classList.toggle('hidden', !use336);
+      document.getElementById('btn-crumble-auto-336').classList.toggle('hidden', !use336);
+      document.getElementById('row-crumble-dus-112').classList.toggle('hidden', use336);
+      document.getElementById('row-crumble-dus-100').classList.toggle('hidden', use336);
+      document.getElementById('btn-crumble-auto-112').classList.toggle('hidden', use336);
+      document.getElementById('btn-crumble-auto-100').classList.toggle('hidden', use336);
+
       const bd = prev.dusBreakdown;
       if (bd && typeof bd === 'object') {
-        document.getElementById('crumble-dus-112').value = Math.max(0, Math.floor(Number(bd.dus112) || 0));
-        document.getElementById('crumble-dus-100').value = Math.max(0, Math.floor(Number(bd.dus100) || 0));
+        document.getElementById('crumble-dus-336').value = use336 ? Math.max(0, Math.floor(Number(bd.dus336) || 0)) : 0;
+        document.getElementById('crumble-dus-112').value = !use336 ? Math.max(0, Math.floor(Number(bd.dus112) || 0)) : 0;
+        document.getElementById('crumble-dus-100').value = !use336 ? Math.max(0, Math.floor(Number(bd.dus100) || 0)) : 0;
         document.getElementById('crumble-recek').value = Math.max(0, Math.floor(Number(bd.recek) || 0));
       } else {
+        document.getElementById('crumble-dus-336').value = 0;
         document.getElementById('crumble-dus-112').value = 0;
         document.getElementById('crumble-dus-100').value = 0;
         document.getElementById('crumble-recek').value = 0;
@@ -3347,8 +3032,8 @@
     }
 
     function stepCrumbleDus(field, delta) {
-      const id = field === 'dus112' ? 'crumble-dus-112' : 'crumble-dus-100';
-      const inp = document.getElementById(id);
+      const idMap = { dus336: 'crumble-dus-336', dus112: 'crumble-dus-112', dus100: 'crumble-dus-100' };
+      const inp = document.getElementById(idMap[field] || 'crumble-dus-112');
       const cur = Math.max(0, Math.floor(Number(inp.value) || 0));
       inp.value = Math.max(0, cur + delta);
       recalcCrumbleModal();
@@ -3360,18 +3045,15 @@
       const fullDus = Math.floor(target / isiPerDus);
       const sisa = target % isiPerDus;
 
-      if (isiPerDus === 112) {
-        document.getElementById('crumble-dus-112').value = fullDus;
-        document.getElementById('crumble-dus-100').value = 0;
-      } else {
-        document.getElementById('crumble-dus-112').value = 0;
-        document.getElementById('crumble-dus-100').value = fullDus;
-      }
+      document.getElementById('crumble-dus-336').value = (isiPerDus === 336) ? fullDus : 0;
+      document.getElementById('crumble-dus-112').value = (isiPerDus === 112) ? fullDus : 0;
+      document.getElementById('crumble-dus-100').value = (isiPerDus === 100) ? fullDus : 0;
       document.getElementById('crumble-recek').value = sisa;
       recalcCrumbleModal();
     }
 
     function resetCrumbleDus() {
+      document.getElementById('crumble-dus-336').value = 0;
       document.getElementById('crumble-dus-112').value = 0;
       document.getElementById('crumble-dus-100').value = 0;
       document.getElementById('crumble-recek').value = 0;
@@ -3379,9 +3061,11 @@
     }
 
     function collectCrumbleDus() {
+      const use336 = Boolean(STATE.crumbleCtx && STATE.crumbleCtx.use336);
       return {
-        dus112: Math.max(0, Math.floor(Number(document.getElementById('crumble-dus-112').value) || 0)),
-        dus100: Math.max(0, Math.floor(Number(document.getElementById('crumble-dus-100').value) || 0)),
+        dus336: use336 ? Math.max(0, Math.floor(Number(document.getElementById('crumble-dus-336').value) || 0)) : 0,
+        dus112: !use336 ? Math.max(0, Math.floor(Number(document.getElementById('crumble-dus-112').value) || 0)) : 0,
+        dus100: !use336 ? Math.max(0, Math.floor(Number(document.getElementById('crumble-dus-100').value) || 0)) : 0,
         recek: Math.max(0, Math.floor(Number(document.getElementById('crumble-recek').value) || 0))
       };
     }
@@ -3389,12 +3073,15 @@
     function recalcCrumbleModal() {
       if (!STATE.crumbleCtx) return;
       const target = STATE.crumbleCtx.qtyTarget;
+      const use336 = STATE.crumbleCtx.use336;
       const bd = collectCrumbleDus();
+      const sub336 = bd.dus336 * 336;
       const sub112 = bd.dus112 * 112;
       const sub100 = bd.dus100 * 100;
-      const total = sub112 + sub100 + bd.recek;
+      const total = sub336 + sub112 + sub100 + bd.recek;
       const diff = total - target;
 
+      document.getElementById('crumble-sub-336').textContent = bd.dus336 + ' dus × 336 = ' + formatNumber(sub336) + ' pcs';
       document.getElementById('crumble-sub-112').textContent = bd.dus112 + ' dus × 112 = ' + formatNumber(sub112) + ' pcs';
       document.getElementById('crumble-sub-100').textContent = bd.dus100 + ' dus × 100 = ' + formatNumber(sub100) + ' pcs';
       document.getElementById('crumble-calc-total').textContent = formatNumber(total);
@@ -3410,7 +3097,9 @@
       if (total === 0) {
         STATE.crumbleCtx.modeAction = 'Sesuai';
         banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
-        banner.innerHTML = 'Pilih jumlah Dus Full (112 / 100) &amp; Recekan, atau klik Auto 112 / Auto 100';
+        banner.innerHTML = use336
+          ? 'Pilih jumlah Dus Full (336) &amp; Recekan, atau klik Auto 336'
+          : 'Pilih jumlah Dus Full (112 / 100) &amp; Recekan, atau klik Auto 112 / Auto 100';
         selisihFields.classList.add('hidden');
         btnSave.disabled = true;
         btnSave.className = 'btn btn-emerald';
@@ -3435,6 +3124,7 @@
       }
 
       const parts = [];
+      if (bd.dus336 > 0) parts.push(bd.dus336 + ' ctn (336)');
       if (bd.dus112 > 0) parts.push(bd.dus112 + ' ctn (112)');
       if (bd.dus100 > 0) parts.push(bd.dus100 + ' ctn (100)');
       if (bd.recek > 0) parts.push(bd.recek + ' pcs');
@@ -3446,7 +3136,7 @@
       const ctx = STATE.crumbleCtx;
       const btn = document.getElementById('btn-save-crumble');
       const bd = collectCrumbleDus();
-      const totalMobil = (bd.dus112 * 112) + (bd.dus100 * 100) + bd.recek;
+      const totalMobil = (bd.dus336 * 336) + (bd.dus112 * 112) + (bd.dus100 * 100) + bd.recek;
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
