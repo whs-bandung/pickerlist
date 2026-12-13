@@ -3168,6 +3168,511 @@
     }
 
     /* ========================================================================
+       KALKULATOR CHILLER (T / K & MODE CTN KHUSUS BROWNIE: 1 CTN = 12 PCS)
+       ======================================================================== */
+    function isBrownieItem(item) {
+      if (!item) return false;
+      const sku = String(item.sku || '').toUpperCase();
+      const nama = String(item.namaItem || '').toUpperCase();
+      return sku === 'FG-004-001' || nama.indexOf('BROWNIE') !== -1;
+    }
+
+    function getSecondUnitForItem(item) {
+      return isBrownieItem(item) ? 'Ctn' : 'K';
+    }
+
+    function openChillerCalculator(itemId) {
+      const item = STATE.itemList.find(it => it.id === itemId);
+      if (!item) return;
+      STATE.calcItemId = itemId;
+
+      const isBrownie = isBrownieItem(item);
+      document.getElementById('calc-item-title').textContent = item.namaItem;
+      document.getElementById('calc-item-sub').textContent = item.tujuanToko + ' • ' + item.sku;
+      document.getElementById('calc-target').textContent = formatNumber(item.targetQty) + ' ' + item.satuan;
+      document.getElementById('calc-unit-label').textContent = isBrownie
+        ? 'Rincian Trolley (T) / Karton (Ctn = 12 pcs):'
+        : 'Rincian Trolley (T) / Keranjang (K):';
+      document.getElementById('btn-chiller-auto-ctn').classList.toggle('hidden', !isBrownie);
+
+      const wrap = document.getElementById('trolley-rows-wrap');
+      wrap.innerHTML = '';
+
+      let rincian = [];
+      try { rincian = JSON.parse(item.rincianChillerJson || '[]'); } catch (e) { rincian = []; }
+
+      if (Array.isArray(rincian) && rincian.length > 0) {
+        rincian.forEach(r => addTrolleyRow(r.qty, r.unit || 'T'));
+      } else {
+        addTrolleyRow('', 'T');
+      }
+
+      recalcChillerModal();
+      document.getElementById('modal-chiller').classList.remove('hidden');
+    }
+
+    function addTrolleyRow(qtyVal, unitVal) {
+      const item = STATE.itemList.find(it => it.id === STATE.calcItemId);
+      const secondUnit = getSecondUnitForItem(item);
+      const activeUnit = (unitVal === secondUnit) ? secondUnit : 'T';
+
+      const wrap = document.getElementById('trolley-rows-wrap');
+      const idx = wrap.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'trolley-row';
+      row.dataset.unit = activeUnit;
+      row.innerHTML = `
+        <span class="trolley-idx">#${idx}</span>
+        <div class="qty-input-wrap">
+          <input type="number" class="form-control trolley-qty-inp" min="0" inputmode="numeric" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcChillerModal()">
+          <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = 12</span>
+        </div>
+        <div class="unit-toggle">
+          <button type="button" class="unit-btn ${activeUnit === 'T' ? 'active' : ''}" onclick="setChillerRowUnit(this, 'T')">T</button>
+          <button type="button" class="unit-btn ${activeUnit === secondUnit ? 'active' : ''}" onclick="setChillerRowUnit(this, '${secondUnit}')">${secondUnit}</button>
+        </div>
+        <button type="button" class="icon-btn" style="width: 40px; height: 44px; color: var(--rose);" onclick="removeTrolleyRow(this)" title="Hapus baris">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>`;
+      wrap.appendChild(row);
+      recalcChillerModal();
+    }
+
+    function setChillerRowUnit(btn, unit) {
+      const row = btn.closest('.trolley-row');
+      if (!row) return;
+      row.dataset.unit = unit;
+      row.querySelectorAll('.unit-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === unit));
+      const inp = row.querySelector('.trolley-qty-inp');
+      if (inp) inp.placeholder = (unit === 'Ctn') ? 'Jml Ctn' : 'Qty';
+      recalcChillerModal();
+    }
+
+    function removeTrolleyRow(btn) {
+      const wrap = document.getElementById('trolley-rows-wrap');
+      const row = btn.closest('.trolley-row');
+      if (row) row.remove();
+      if (wrap.children.length === 0) addTrolleyRow('', 'T');
+      Array.from(wrap.children).forEach((el, i) => {
+        const idxEl = el.querySelector('.trolley-idx');
+        if (idxEl) idxEl.textContent = '#' + (i + 1);
+      });
+      recalcChillerModal();
+    }
+
+    function autoFillChillerCtn() {
+      const item = STATE.itemList.find(it => it.id === STATE.calcItemId);
+      if (!item) return;
+      const target = Math.max(0, Math.floor(Number(item.targetQty) || 0));
+      const fullCtn = Math.floor(target / 12);
+      const sisa = target % 12;
+
+      const wrap = document.getElementById('trolley-rows-wrap');
+      wrap.innerHTML = '';
+      if (fullCtn > 0) addTrolleyRow(fullCtn, 'Ctn');
+      if (sisa > 0 || fullCtn === 0) addTrolleyRow(sisa > 0 ? sisa : '', 'T');
+      recalcChillerModal();
+    }
+
+    function collectChillerRows() {
+      const rows = document.querySelectorAll('#trolley-rows-wrap .trolley-row');
+      const rincian = [];
+      let total = 0;
+
+      rows.forEach(row => {
+        const inp = row.querySelector('.trolley-qty-inp');
+        const hint = row.querySelector('.ctn-hint');
+        const unit = row.dataset.unit || 'T';
+        const qty = Math.max(0, Math.floor(Number(inp ? inp.value : 0) || 0));
+
+        if (hint) {
+          if (unit === 'Ctn') {
+            hint.classList.remove('hidden');
+            hint.textContent = qty > 0 ? ('= ' + formatNumber(qty * 12) + ' pcs') : '1 Ctn = 12';
+            if (inp) inp.style.paddingRight = '96px';
+          } else {
+            hint.classList.add('hidden');
+            if (inp) inp.style.paddingRight = '14px';
+          }
+        }
+
+        if (qty > 0) {
+          rincian.push({ qty: qty, unit: unit });
+          total += (unit === 'Ctn') ? (qty * 12) : qty;
+        }
+      });
+
+      return { rincian: rincian, total: total };
+    }
+
+    function recalcChillerModal() {
+      const item = STATE.itemList.find(it => it.id === STATE.calcItemId);
+      if (!item) return;
+      const target = Number(item.targetQty || 0);
+      const { rincian, total } = collectChillerRows();
+      const diff = total - target;
+
+      document.getElementById('calc-total').textContent = formatNumber(total);
+      const diffEl = document.getElementById('calc-diff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + formatNumber(diff);
+      diffEl.style.color = diff === 0 ? 'var(--emerald)' : (diff < 0 ? 'var(--amber)' : 'var(--rose)');
+
+      const banner = document.getElementById('calc-status-banner');
+      if (total === 0) {
+        banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
+        banner.innerHTML = 'Masukkan jumlah per Trolley / Keranjang di bawah ini';
+      } else if (diff === 0) {
+        banner.style.background = 'var(--emerald-soft)'; banner.style.color = 'var(--emerald)';
+        banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> JUMLAH SESUAI TARGET FPP (CHILLER OK)!';
+      } else if (diff < 0) {
+        banner.style.background = 'var(--amber-soft)'; banner.style.color = 'var(--amber)';
+        banner.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> MASIH KURANG ' + formatNumber(Math.abs(diff)) + ' ' + escapeHtml(item.satuan);
+      } else {
+        banner.style.background = 'var(--rose-soft)'; banner.style.color = 'var(--rose)';
+        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> KELEBIHAN +' + formatNumber(diff) + ' ' + escapeHtml(item.satuan);
+      }
+
+      const formula = rincian.map(r => r.qty + ' ' + r.unit).join(' + ');
+      document.getElementById('calc-formula-preview').textContent = formula || 'Belum ada input';
+    }
+
+    async function submitChillerCheck() {
+      if (!STATE.calcItemId) return;
+      const btn = document.getElementById('btn-save-chiller');
+      const { rincian } = collectChillerRows();
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const res = await gasCall('apiSaveChillerCheck', STATE.token, {
+          itemId: STATE.calcItemId,
+          rincian: rincian
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-chiller');
+        showToast('Hitungan Chiller tersimpan (' + (res.formatKeranjang || '0') + ')', 'success');
+        await refreshWorkspace(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Simpan Hitungan Chiller';
+      }
+    }
+
+    /* ========================================================================
+       KALKULATOR CHECKER MOBIL (VERIFIKASI MUATAN & LAPOR SELISIH)
+       ======================================================================== */
+    function openMobilCalculator(itemId) {
+      const item = STATE.itemList.find(it => it.id === itemId);
+      if (!item) return;
+      STATE.mobilItemId = itemId;
+
+      const isBrownie = isBrownieItem(item);
+      document.getElementById('mobil-item-title').textContent = item.namaItem;
+      document.getElementById('mobil-item-sub').textContent = item.tujuanToko + ' • ' + item.sku;
+      document.getElementById('mobil-rincian-chiller').textContent = item.formatKeranjang || 'Belum dihitung Chiller';
+      document.getElementById('mobil-calc-target').textContent = formatNumber(item.targetQty) + ' ' + item.satuan;
+      document.getElementById('mobil-unit-label').textContent = isBrownie
+        ? 'Hitung Fisik di Mobil (T / Ctn = 12 pcs):'
+        : 'Hitung Fisik di Mobil (T / K):';
+      document.getElementById('btn-mobil-auto-ctn').classList.toggle('hidden', !isBrownie);
+      document.getElementById('mobil-catatan').value = item.statusMobil === 'Selisih' ? (item.catatanMobil || '') : '';
+
+      copyChillerToMobilRows();
+      document.getElementById('modal-mobil').classList.remove('hidden');
+    }
+
+    function copyChillerToMobilRows() {
+      const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
+      const wrap = document.getElementById('mobil-rows-wrap');
+      wrap.innerHTML = '';
+
+      let rincian = [];
+      if (item && item.rincianChillerJson) {
+        try { rincian = JSON.parse(item.rincianChillerJson || '[]'); } catch (e) { rincian = []; }
+      }
+
+      if (Array.isArray(rincian) && rincian.length > 0) {
+        rincian.forEach(r => addMobilRow(r.qty, r.unit || 'T'));
+      } else {
+        addMobilRow('', 'T');
+      }
+      recalcMobilModal();
+    }
+
+    function clearMobilRows() {
+      const wrap = document.getElementById('mobil-rows-wrap');
+      wrap.innerHTML = '';
+      addMobilRow('', 'T');
+      recalcMobilModal();
+    }
+
+    function addMobilRow(qtyVal, unitVal) {
+      const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
+      const secondUnit = getSecondUnitForItem(item);
+      const activeUnit = (unitVal === secondUnit) ? secondUnit : 'T';
+
+      const wrap = document.getElementById('mobil-rows-wrap');
+      const idx = wrap.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'trolley-row';
+      row.dataset.unit = activeUnit;
+      row.innerHTML = `
+        <span class="trolley-idx">#${idx}</span>
+        <div class="qty-input-wrap">
+          <input type="number" class="form-control mobil-qty-inp" min="0" inputmode="numeric" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcMobilModal()">
+          <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = 12</span>
+        </div>
+        <div class="unit-toggle">
+          <button type="button" class="unit-btn ${activeUnit === 'T' ? 'active' : ''}" onclick="setMobilRowUnit(this, 'T')">T</button>
+          <button type="button" class="unit-btn ${activeUnit === secondUnit ? 'active' : ''}" onclick="setMobilRowUnit(this, '${secondUnit}')">${secondUnit}</button>
+        </div>
+        <button type="button" class="icon-btn" style="width: 40px; height: 44px; color: var(--rose);" onclick="removeMobilRow(this)" title="Hapus baris">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>`;
+      wrap.appendChild(row);
+      recalcMobilModal();
+    }
+
+    function setMobilRowUnit(btn, unit) {
+      const row = btn.closest('.trolley-row');
+      if (!row) return;
+      row.dataset.unit = unit;
+      row.querySelectorAll('.unit-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === unit));
+      const inp = row.querySelector('.mobil-qty-inp');
+      if (inp) inp.placeholder = (unit === 'Ctn') ? 'Jml Ctn' : 'Qty';
+      recalcMobilModal();
+    }
+
+    function removeMobilRow(btn) {
+      const wrap = document.getElementById('mobil-rows-wrap');
+      const row = btn.closest('.trolley-row');
+      if (row) row.remove();
+      if (wrap.children.length === 0) addMobilRow('', 'T');
+      Array.from(wrap.children).forEach((el, i) => {
+        const idxEl = el.querySelector('.trolley-idx');
+        if (idxEl) idxEl.textContent = '#' + (i + 1);
+      });
+      recalcMobilModal();
+    }
+
+    function autoFillMobilCtn() {
+      const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
+      if (!item) return;
+      const target = Math.max(0, Math.floor(Number(item.targetQty) || 0));
+      const fullCtn = Math.floor(target / 12);
+      const sisa = target % 12;
+
+      const wrap = document.getElementById('mobil-rows-wrap');
+      wrap.innerHTML = '';
+      if (fullCtn > 0) addMobilRow(fullCtn, 'Ctn');
+      if (sisa > 0 || fullCtn === 0) addMobilRow(sisa > 0 ? sisa : '', 'T');
+      recalcMobilModal();
+    }
+
+    function collectMobilRows() {
+      const rows = document.querySelectorAll('#mobil-rows-wrap .trolley-row');
+      const rincian = [];
+      let total = 0;
+
+      rows.forEach(row => {
+        const inp = row.querySelector('.mobil-qty-inp');
+        const hint = row.querySelector('.ctn-hint');
+        const unit = row.dataset.unit || 'T';
+        const qty = Math.max(0, Math.floor(Number(inp ? inp.value : 0) || 0));
+
+        if (hint) {
+          if (unit === 'Ctn') {
+            hint.classList.remove('hidden');
+            hint.textContent = qty > 0 ? ('= ' + formatNumber(qty * 12) + ' pcs') : '1 Ctn = 12';
+            if (inp) inp.style.paddingRight = '96px';
+          } else {
+            hint.classList.add('hidden');
+            if (inp) inp.style.paddingRight = '14px';
+          }
+        }
+
+        if (qty > 0) {
+          rincian.push({ qty: qty, unit: unit });
+          total += (unit === 'Ctn') ? (qty * 12) : qty;
+        }
+      });
+
+      return { rincian: rincian, total: total };
+    }
+
+    function recalcMobilModal() {
+      const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
+      if (!item) return;
+      const target = Number(item.targetQty || 0);
+      const { rincian, total } = collectMobilRows();
+      const diff = total - target;
+
+      document.getElementById('mobil-calc-total').textContent = formatNumber(total);
+      const diffEl = document.getElementById('mobil-calc-diff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + formatNumber(diff);
+      diffEl.style.color = diff === 0 ? 'var(--emerald)' : (diff < 0 ? 'var(--amber)' : 'var(--rose)');
+
+      const banner = document.getElementById('mobil-status-banner');
+      const selisihFields = document.getElementById('mobil-selisih-fields');
+      const btnSave = document.getElementById('btn-save-mobil');
+
+      if (total === 0) {
+        STATE.mobilMode = 'Sesuai';
+        banner.style.background = 'var(--bg-surface-2)'; banner.style.color = 'var(--text-muted)';
+        banner.innerHTML = 'Masukkan hitungan fisik di mobil untuk verifikasi';
+        selisihFields.classList.add('hidden');
+        btnSave.disabled = true;
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai FPP)';
+      } else if (diff === 0) {
+        STATE.mobilMode = 'Sesuai';
+        banner.style.background = 'var(--emerald-soft)'; banner.style.color = 'var(--emerald)';
+        banner.innerHTML = '<i class="fa-solid fa-circle-check"></i> HITUNGAN MOBIL SESUAI TARGET FPP!';
+        selisihFields.classList.add('hidden');
+        btnSave.disabled = false;
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai FPP)';
+      } else {
+        STATE.mobilMode = 'Selisih';
+        banner.style.background = 'var(--rose-soft)'; banner.style.color = 'var(--rose)';
+        const ket = diff < 0 ? ('KURANG ' + formatNumber(Math.abs(diff))) : ('LEBIH +' + formatNumber(diff));
+        banner.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + ket + ' ' + escapeHtml(item.satuan) + ' — Tidak sesuai FPP! Laporkan selisih ke Chiller.';
+        selisihFields.classList.remove('hidden');
+        btnSave.disabled = false;
+        btnSave.className = 'btn btn-rose';
+        btnSave.innerHTML = '<i class="fa-solid fa-bell"></i> Lapor Selisih ke Chiller';
+      }
+
+      const formula = rincian.map(r => r.qty + ' ' + r.unit).join(' + ');
+      document.getElementById('mobil-formula-preview').textContent = formula || 'Belum ada hitungan mobil';
+    }
+
+    async function submitMobilCheck() {
+      if (!STATE.mobilItemId) return;
+      const btn = document.getElementById('btn-save-mobil');
+      const { rincian, total } = collectMobilRows();
+      const action = STATE.mobilMode;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const res = await gasCall('apiSaveMobilCheck', STATE.token, {
+          itemId: STATE.mobilItemId,
+          action: action,
+          rincian: rincian,
+          totalMobil: total,
+          catatanMobil: document.getElementById('mobil-catatan').value.trim()
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-mobil');
+        if (action === 'Selisih') {
+          showToast('Selisih muatan mobil dilaporkan ke Checker Chiller!', 'warning');
+        } else {
+          showToast('Verifikasi muatan mobil SELESAI & SESUAI!', 'success');
+        }
+        await refreshWorkspace(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        recalcMobilModal();
+      }
+    }
+
+    /* ========================================================================
+       MODAL CEK PELENGKAP / PREMIX (CHILLER & MOBIL)
+       ======================================================================== */
+    function openPelengkapModal(kirimanId, namaPelengkap, qtyTarget, mode) {
+      const toko = STATE.tokoList.find(t => t.id === kirimanId);
+      if (!toko) return;
+      const checkMap = getPelengkapCheckMap(toko);
+      const prev = checkMap[namaPelengkap] || {};
+      const isPremix = isPremixName(namaPelengkap);
+      const autoCtn = isPremix ? (computePremixKarton(qtyTarget) + ' ctn') : '-';
+
+      STATE.pelengkapCtx = {
+        kirimanId: kirimanId,
+        namaPelengkap: namaPelengkap,
+        qtyTarget: Number(qtyTarget || 0),
+        mode: mode,
+        mobilAction: prev.statusMobil === 'Selisih' ? 'Selisih' : 'Sesuai'
+      };
+
+      document.getElementById('plg-modal-title').textContent = (mode === 'chiller' ? 'Cek Chiller: ' : 'Cek Mobil: ') + namaPelengkap;
+      document.getElementById('plg-modal-sub').textContent = toko.tujuanToko + ' • ' + toko.noFpp;
+      document.getElementById('plg-target-qty').textContent = formatNumber(qtyTarget) + ' pc';
+      document.getElementById('plg-std-label').textContent = isPremix ? 'Konversi Premix' : 'Standar Karton';
+      document.getElementById('plg-std-ctn').textContent = autoCtn;
+      document.getElementById('plg-premix-hint').classList.toggle('hidden', !isPremix);
+      document.getElementById('plg-karton-inp').value = prev.jumlahKarton || (isPremix ? autoCtn : '');
+      document.getElementById('plg-catatan-inp').value = prev.catatan || '';
+
+      const mobilWrap = document.getElementById('plg-mobil-toggle-wrap');
+      if (mode === 'mobil') {
+        mobilWrap.classList.remove('hidden');
+        setPelengkapMobilMode(STATE.pelengkapCtx.mobilAction);
+      } else {
+        mobilWrap.classList.add('hidden');
+        const btnSave = document.getElementById('btn-save-pelengkap');
+        btnSave.className = 'btn btn-primary';
+        btnSave.innerHTML = '<i class="fa-solid fa-check"></i> Simpan Cek Chiller';
+      }
+
+      document.getElementById('modal-pelengkap').classList.remove('hidden');
+    }
+
+    function setPelengkapMobilMode(action) {
+      if (!STATE.pelengkapCtx) return;
+      STATE.pelengkapCtx.mobilAction = action;
+      const btnSesuai = document.getElementById('btn-plg-sesuai');
+      const btnSelisih = document.getElementById('btn-plg-selisih');
+      const btnSave = document.getElementById('btn-save-pelengkap');
+
+      if (action === 'Sesuai') {
+        btnSesuai.className = 'btn btn-emerald';
+        btnSelisih.className = 'btn btn-outline';
+        btnSelisih.style.color = 'var(--rose)';
+        btnSave.className = 'btn btn-emerald';
+        btnSave.innerHTML = '<i class="fa-solid fa-circle-check"></i> Selesai (Sesuai)';
+      } else {
+        btnSesuai.className = 'btn btn-outline';
+        btnSelisih.className = 'btn btn-rose';
+        btnSelisih.style.color = '#fff';
+        btnSave.className = 'btn btn-rose';
+        btnSave.innerHTML = '<i class="fa-solid fa-bell"></i> Lapor Selisih ke Chiller';
+      }
+    }
+
+    async function submitPelengkapCheck() {
+      if (!STATE.pelengkapCtx) return;
+      const ctx = STATE.pelengkapCtx;
+      const btn = document.getElementById('btn-save-pelengkap');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        const res = await gasCall('apiSavePelengkapCheck', STATE.token, {
+          kirimanId: ctx.kirimanId,
+          namaPelengkap: ctx.namaPelengkap,
+          qtyTarget: ctx.qtyTarget,
+          mode: ctx.mode,
+          action: ctx.mode === 'mobil' ? ctx.mobilAction : 'OK',
+          jumlahKarton: document.getElementById('plg-karton-inp').value.trim(),
+          catatan: document.getElementById('plg-catatan-inp').value.trim()
+        });
+        if (!res.ok) { showToast(res.error, 'error'); return; }
+        closeModal('modal-pelengkap');
+        showToast('Verifikasi ' + ctx.namaPelengkap + ' berhasil disimpan!', ctx.mobilAction === 'Selisih' ? 'warning' : 'success');
+        await refreshWorkspace(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ========================================================================
        NOTIFIKASI REAL-TIME POLLING
        ======================================================================== */
     function startNotificationPolling() {
