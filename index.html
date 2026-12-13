@@ -560,16 +560,42 @@
     .print-chk-label {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
     }
     .custom-chk {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      min-height: 22px;
+      border: 2px solid var(--text-muted);
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+    .custom-chk:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 4.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 14px 14px;
+    }
+    .toko-chk-hitarea {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      margin: -6px 0 -6px -6px;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -884,6 +910,8 @@
       .kpi-card { padding: 12px; }
       .users-card-pad { padding: 16px 14px; }
       .users-add-btn { width: 100%; }
+      .print-select-bar { padding: 12px 14px; gap: 10px; }
+      .print-chk-label { width: 100%; flex-wrap: wrap; }
     }
 
     /* ========================================================================
@@ -1528,8 +1556,8 @@
                   <label class="form-label" style="margin-bottom: 2px;">Tanggal FPP Terdeteksi:</label>
                   <input type="date" id="excel-detected-date" class="form-control" style="height: 38px;">
                 </div>
-                <label style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-top: 16px;">
-                  <input type="checkbox" id="excel-overwrite" checked> Timpa data tanggal ini jika ada
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-top: 16px;">
+                  <input type="checkbox" id="excel-overwrite" class="custom-chk" checked> Timpa data tanggal ini jika ada
                 </label>
               </div>
             </div>
@@ -1984,8 +2012,8 @@
           <label class="form-label" id="usr-pass-label">Password Awal (Min. 6 karakter)</label>
           <input type="password" id="usr-password" class="form-control" placeholder="Masukkan password">
         </div>
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">
-          <input type="checkbox" id="usr-aktif" checked> Akun Aktif
+        <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; cursor: pointer;">
+          <input type="checkbox" id="usr-aktif" class="custom-chk" checked> Akun Aktif
         </label>
       </div>
       <div class="modal-foot">
@@ -2567,11 +2595,12 @@
           <div class="toko-card ${isSelisih ? 'has-selisih' : ''} ${isChecked ? 'is-checked' : ''}" onclick="openTokoDetail('${escapeHtml(t.id)}')">
             <div class="toko-card-head">
               <div class="toko-head-left">
-                <input type="checkbox" class="custom-chk" style="margin-top: 3px;"
-                  ${isChecked ? 'checked' : ''}
-                  onclick="event.stopPropagation()"
-                  onchange="toggleTokoPrintCheckbox('${escapeHtml(t.id)}', this.checked)"
-                  title="Centang untuk cetak PDF">
+                <label class="toko-chk-hitarea" onclick="event.stopPropagation()">
+                  <input type="checkbox" class="custom-chk"
+                    ${isChecked ? 'checked' : ''}
+                    onchange="toggleTokoPrintCheckbox('${escapeHtml(t.id)}', this.checked)"
+                    title="Centang untuk cetak PDF">
+                </label>
                 <div>
                   <div class="toko-title">${escapeHtml(t.tujuanToko)}</div>
                   <div class="toko-fpp">${escapeHtml(t.noFpp)} &bull; ${formatNumber(t.totalTargetQty)} PCS/BOX</div>
