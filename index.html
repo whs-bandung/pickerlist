@@ -3173,7 +3173,7 @@
     }
 
     /* ========================================================================
-       KALKULATOR CHILLER (T / K & MODE CTN KHUSUS BROWNIE: 1 CTN = 12 PCS)
+       KALKULATOR CHILLER (T / K & MODE CTN: MOCHI 1 CTN = 30, BROWNIE 1 CTN = 12)
        ======================================================================== */
     function isBrownieItem(item) {
       if (!item) return false;
@@ -3182,8 +3182,21 @@
       return sku === 'FG-004-001' || nama.indexOf('BROWNIE') !== -1;
     }
 
+    function isMochiItem(item) {
+      if (!item) return false;
+      const sku = String(item.sku || '').toUpperCase();
+      const nama = String(item.namaItem || '').toUpperCase();
+      return sku === 'FG-103-001' || nama.indexOf('MOCHI') !== -1;
+    }
+
+    function getCtnMultiplier(item) {
+      if (isMochiItem(item)) return Number(item.isiPerKarton) > 1 ? Number(item.isiPerKarton) : 30;
+      if (isBrownieItem(item)) return 12;
+      return 0;
+    }
+
     function getSecondUnitForItem(item) {
-      return isBrownieItem(item) ? 'Ctn' : 'K';
+      return getCtnMultiplier(item) > 0 ? 'Ctn' : 'K';
     }
 
     function openChillerCalculator(itemId) {
@@ -3191,14 +3204,18 @@
       if (!item) return;
       STATE.calcItemId = itemId;
 
-      const isBrownie = isBrownieItem(item);
+      const ctnMult = getCtnMultiplier(item);
+      const usesCtn = ctnMult > 0;
+      const unitLbl = String(item.satuan || 'pcs').toLowerCase();
       document.getElementById('calc-item-title').textContent = item.namaItem;
       document.getElementById('calc-item-sub').textContent = item.tujuanToko + ' • ' + item.sku;
       document.getElementById('calc-target').textContent = formatNumber(item.targetQty) + ' ' + item.satuan;
-      document.getElementById('calc-unit-label').textContent = isBrownie
-        ? 'Rincian Trolley (T) / Karton (Ctn = 12 pcs):'
+      document.getElementById('calc-unit-label').textContent = usesCtn
+        ? ('Rincian Trolley (T) / Karton (Ctn = ' + ctnMult + ' ' + unitLbl + '):')
         : 'Rincian Trolley (T) / Keranjang (K):';
-      document.getElementById('btn-chiller-auto-ctn').classList.toggle('hidden', !isBrownie);
+      const btnAutoCtn = document.getElementById('btn-chiller-auto-ctn');
+      btnAutoCtn.classList.toggle('hidden', !usesCtn);
+      btnAutoCtn.title = 'Otomatis pecah target ke Karton (isi ' + ctnMult + ') + sisa';
 
       const wrap = document.getElementById('trolley-rows-wrap');
       wrap.innerHTML = '';
@@ -3209,7 +3226,7 @@
       if (Array.isArray(rincian) && rincian.length > 0) {
         rincian.forEach(r => addTrolleyRow(r.qty, r.unit || 'T'));
       } else {
-        addTrolleyRow('', 'T');
+        addTrolleyRow('', isMochiItem(item) ? 'Ctn' : 'T');
       }
 
       recalcChillerModal();
@@ -3218,6 +3235,7 @@
 
     function addTrolleyRow(qtyVal, unitVal, autoFocus) {
       const item = STATE.itemList.find(it => it.id === STATE.calcItemId);
+      const ctnMult = getCtnMultiplier(item) || 12;
       const secondUnit = getSecondUnitForItem(item);
       const activeUnit = (unitVal === secondUnit) ? secondUnit : 'T';
 
@@ -3230,7 +3248,7 @@
         <span class="trolley-idx">#${idx}</span>
         <div class="qty-input-wrap">
           <input type="number" class="form-control trolley-qty-inp" min="0" inputmode="numeric" enterkeyhint="next" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcChillerModal()" onkeydown="handleCalcEnterKey(event, 'chiller')">
-          <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = 12</span>
+          <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = ${ctnMult}</span>
         </div>
         <div class="unit-toggle">
           <button type="button" class="unit-btn ${activeUnit === 'T' ? 'active' : ''}" onclick="setChillerRowUnit(this, 'T')">T</button>
@@ -3297,9 +3315,10 @@
     function autoFillChillerCtn() {
       const item = STATE.itemList.find(it => it.id === STATE.calcItemId);
       if (!item) return;
+      const mult = getCtnMultiplier(item) || 12;
       const target = Math.max(0, Math.floor(Number(item.targetQty) || 0));
-      const fullCtn = Math.floor(target / 12);
-      const sisa = target % 12;
+      const fullCtn = Math.floor(target / mult);
+      const sisa = target % mult;
 
       const wrap = document.getElementById('trolley-rows-wrap');
       wrap.innerHTML = '';
@@ -3309,6 +3328,9 @@
     }
 
     function collectChillerRows() {
+      const item = STATE.itemList.find(it => it.id === STATE.calcItemId);
+      const mult = getCtnMultiplier(item) || 12;
+      const unitLbl = String((item && item.satuan) || 'pcs').toLowerCase();
       const rows = document.querySelectorAll('#trolley-rows-wrap .trolley-row');
       const rincian = [];
       let total = 0;
@@ -3322,7 +3344,7 @@
         if (hint) {
           if (unit === 'Ctn') {
             hint.classList.remove('hidden');
-            hint.textContent = qty > 0 ? ('= ' + formatNumber(qty * 12) + ' pcs') : '1 Ctn = 12';
+            hint.textContent = qty > 0 ? ('= ' + formatNumber(qty * mult) + ' ' + unitLbl) : ('1 Ctn = ' + mult);
             if (inp) inp.style.paddingRight = '96px';
           } else {
             hint.classList.add('hidden');
@@ -3332,7 +3354,7 @@
 
         if (qty > 0) {
           rincian.push({ qty: qty, unit: unit });
-          total += (unit === 'Ctn') ? (qty * 12) : qty;
+          total += (unit === 'Ctn') ? (qty * mult) : qty;
         }
       });
 
@@ -3402,15 +3424,19 @@
       if (!item) return;
       STATE.mobilItemId = itemId;
 
-      const isBrownie = isBrownieItem(item);
+      const ctnMult = getCtnMultiplier(item);
+      const usesCtn = ctnMult > 0;
+      const unitLbl = String(item.satuan || 'pcs').toLowerCase();
       document.getElementById('mobil-item-title').textContent = item.namaItem;
       document.getElementById('mobil-item-sub').textContent = item.tujuanToko + ' • ' + item.sku;
       document.getElementById('mobil-rincian-chiller').textContent = item.formatKeranjang || 'Belum dihitung Chiller';
       document.getElementById('mobil-calc-target').textContent = formatNumber(item.targetQty) + ' ' + item.satuan;
-      document.getElementById('mobil-unit-label').textContent = isBrownie
-        ? 'Hitung Fisik di Mobil (T / Ctn = 12 pcs):'
+      document.getElementById('mobil-unit-label').textContent = usesCtn
+        ? ('Hitung Fisik di Mobil (T / Ctn = ' + ctnMult + ' ' + unitLbl + '):')
         : 'Hitung Fisik di Mobil (T / K):';
-      document.getElementById('btn-mobil-auto-ctn').classList.toggle('hidden', !isBrownie);
+      const btnAutoCtn = document.getElementById('btn-mobil-auto-ctn');
+      btnAutoCtn.classList.toggle('hidden', !usesCtn);
+      btnAutoCtn.title = 'Otomatis pecah target ke Karton (isi ' + ctnMult + ') + sisa';
       document.getElementById('mobil-catatan').value = item.statusMobil === 'Selisih' ? (item.catatanMobil || '') : '';
 
       copyChillerToMobilRows();
@@ -3430,20 +3456,22 @@
       if (Array.isArray(rincian) && rincian.length > 0) {
         rincian.forEach(r => addMobilRow(r.qty, r.unit || 'T'));
       } else {
-        addMobilRow('', 'T');
+        addMobilRow('', isMochiItem(item) ? 'Ctn' : 'T');
       }
       recalcMobilModal();
     }
 
     function clearMobilRows() {
+      const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
       const wrap = document.getElementById('mobil-rows-wrap');
       wrap.innerHTML = '';
-      addMobilRow('', 'T');
+      addMobilRow('', isMochiItem(item) ? 'Ctn' : 'T');
       recalcMobilModal();
     }
 
     function addMobilRow(qtyVal, unitVal, autoFocus) {
       const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
+      const ctnMult = getCtnMultiplier(item) || 12;
       const secondUnit = getSecondUnitForItem(item);
       const activeUnit = (unitVal === secondUnit) ? secondUnit : 'T';
 
@@ -3456,7 +3484,7 @@
         <span class="trolley-idx">#${idx}</span>
         <div class="qty-input-wrap">
           <input type="number" class="form-control mobil-qty-inp" min="0" inputmode="numeric" enterkeyhint="next" value="${qtyVal !== undefined && qtyVal !== '' ? qtyVal : ''}" placeholder="${activeUnit === 'Ctn' ? 'Jml Ctn' : 'Qty'}" oninput="recalcMobilModal()" onkeydown="handleCalcEnterKey(event, 'mobil')">
-          <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = 12</span>
+          <span class="ctn-hint ${activeUnit === 'Ctn' ? '' : 'hidden'}">1 Ctn = ${ctnMult}</span>
         </div>
         <div class="unit-toggle">
           <button type="button" class="unit-btn ${activeUnit === 'T' ? 'active' : ''}" onclick="setMobilRowUnit(this, 'T')">T</button>
@@ -3498,9 +3526,10 @@
     function autoFillMobilCtn() {
       const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
       if (!item) return;
+      const mult = getCtnMultiplier(item) || 12;
       const target = Math.max(0, Math.floor(Number(item.targetQty) || 0));
-      const fullCtn = Math.floor(target / 12);
-      const sisa = target % 12;
+      const fullCtn = Math.floor(target / mult);
+      const sisa = target % mult;
 
       const wrap = document.getElementById('mobil-rows-wrap');
       wrap.innerHTML = '';
@@ -3510,6 +3539,9 @@
     }
 
     function collectMobilRows() {
+      const item = STATE.itemList.find(it => it.id === STATE.mobilItemId);
+      const mult = getCtnMultiplier(item) || 12;
+      const unitLbl = String((item && item.satuan) || 'pcs').toLowerCase();
       const rows = document.querySelectorAll('#mobil-rows-wrap .trolley-row');
       const rincian = [];
       let total = 0;
@@ -3523,7 +3555,7 @@
         if (hint) {
           if (unit === 'Ctn') {
             hint.classList.remove('hidden');
-            hint.textContent = qty > 0 ? ('= ' + formatNumber(qty * 12) + ' pcs') : '1 Ctn = 12';
+            hint.textContent = qty > 0 ? ('= ' + formatNumber(qty * mult) + ' ' + unitLbl) : ('1 Ctn = ' + mult);
             if (inp) inp.style.paddingRight = '96px';
           } else {
             hint.classList.add('hidden');
@@ -3533,7 +3565,7 @@
 
         if (qty > 0) {
           rincian.push({ qty: qty, unit: unit });
-          total += (unit === 'Ctn') ? (qty * 12) : qty;
+          total += (unit === 'Ctn') ? (qty * mult) : qty;
         }
       });
 
