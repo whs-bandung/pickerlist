@@ -1080,6 +1080,14 @@
     .sj-table td.center { text-align: center; }
     .sj-table td.right { text-align: right; }
     .sj-table td.bold { font-weight: 700; }
+    .sj-ed-line {
+      display: block;
+      line-height: 1.25;
+      padding: 1.5px 0;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .sj-ed-line:last-child { border-bottom: none; }
+    .sj-ed-qty { font-weight: 800; color: #000; }
     .sj-sku {
       display: block;
       font-size: 9px;
@@ -1594,6 +1602,23 @@
               </table>
             </div>
 
+            <!-- Panel Settingan Expire (Multi-ED) Langsung di Halaman Import FPP -->
+            <div id="excel-ed-settings-wrap" style="background: var(--bg-surface-2); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; margin-bottom: 16px;">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+                <div>
+                  <h4 style="font-size: 14px; font-weight: 800; color: var(--text-main);">
+                    <i class="fa-regular fa-calendar-check" style="color: var(--primary); margin-right: 6px;"></i>
+                    Settingan Expire (Multi-ED) per Item
+                  </h4>
+                  <p style="font-size: 12px; color: var(--text-muted);">
+                    Opsional. Atur beberapa tanggal ED &amp; qty per item — otomatis dibagi berurutan ke setiap toko saat di-import.
+                  </p>
+                </div>
+                <span class="badge badge-muted">Default otomatis jika dikosongkan</span>
+              </div>
+              <div id="excel-ed-items-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+
             <div style="display: flex; justify-content: flex-end; gap: 10px;">
               <button class="btn btn-outline" onclick="resetExcelPreview()">Batal</button>
               <button id="btn-confirm-import" class="btn btn-primary" onclick="submitExcelImport()">
@@ -1709,6 +1734,13 @@
           </div>
         </div>
 
+        <div id="calc-ed-box" class="hidden" style="background: var(--sky-soft); border: 1px solid rgba(14,165,233,0.3); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px;">
+          <div style="font-weight: 800; color: var(--sky); margin-bottom: 4px;">
+            <i class="fa-regular fa-calendar-check"></i> Target Expire (ED):
+          </div>
+          <div id="calc-ed-content" style="color: var(--text-main); font-weight: 600;"></div>
+        </div>
+
         <div id="calc-status-banner" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
@@ -1782,6 +1814,13 @@
             <span>Selisih</span>
             <strong id="mobil-calc-diff">0</strong>
           </div>
+        </div>
+
+        <div id="mobil-ed-box" class="hidden" style="background: var(--emerald-soft); border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px;">
+          <div style="font-weight: 800; color: var(--emerald); margin-bottom: 4px;">
+            <i class="fa-regular fa-calendar-check"></i> Cek Expire (ED) di Mobil:
+          </div>
+          <div id="mobil-ed-content" style="color: var(--text-main); font-weight: 600;"></div>
         </div>
 
         <div id="mobil-status-banner" style="padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 14px; text-align: center;"></div>
@@ -2201,6 +2240,8 @@
       pelengkapCtx: null,
       crumbleCtx: null,
       excelParsedRows: [],
+      excelEdRules: {},
+      excelItemTotals: {},
       charts: { vol: null, status: null },
       pollTimer: null,
       lastUnreadCount: 0
@@ -2775,7 +2816,7 @@
               <div style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(it.sku)}</div>
               ${it.catatanMobil ? `<div style="font-size: 11.5px; color: ${it.statusMobil === 'Selisih' ? 'var(--rose)' : 'var(--emerald)'}; font-weight: 600; margin-top: 3px;"><i class="fa-solid fa-comment-dots"></i> ${escapeHtml(it.catatanMobil)}</div>` : ''}
             </td>
-            <td style="white-space: nowrap;">${escapeHtml(it.ed)}</td>
+            <td style="white-space: nowrap;">${formatEdMultiLineHtml(it.ed)}</td>
             <td>
               <div style="font-weight: 800; color: var(--primary);">${formatNumber(it.targetQty)} ${escapeHtml(it.satuan)}</div>
               <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(kartonInfo)}</div>
@@ -2809,7 +2850,8 @@
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div>
                 <div style="font-size: 14px; font-weight: 800;">${idx + 1}. ${escapeHtml(it.namaItem)}</div>
-                <div style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(it.sku)} &bull; ED: ${escapeHtml(it.ed)}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(it.sku)}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;"><strong>ED:</strong> ${formatEdMultiLineHtml(it.ed)}</div>
               </div>
               <span class="badge badge-primary">${formatNumber(it.targetQty)} ${escapeHtml(it.satuan)}</span>
             </div>
@@ -3217,16 +3259,26 @@
       btnAutoCtn.classList.toggle('hidden', !usesCtn);
       btnAutoCtn.title = 'Otomatis pecah target ke Karton (isi ' + ctnMult + ') + sisa';
 
+      const edBox = document.getElementById('calc-ed-box');
+      const edContent = document.getElementById('calc-ed-content');
+      if (item.ed && String(item.ed).trim()) {
+        edContent.innerHTML = formatEdMultiLineHtml(item.ed);
+        edBox.classList.remove('hidden');
+      } else {
+        edBox.classList.add('hidden');
+      }
+
+      // Muat ulang rincian Chiller yang sudah tersimpan (jika ada)
       const wrap = document.getElementById('trolley-rows-wrap');
       wrap.innerHTML = '';
-
       let rincian = [];
-      try { rincian = JSON.parse(item.rincianChillerJson || '[]'); } catch (e) { rincian = []; }
-
+      if (item.rincianChillerJson) {
+        try { rincian = JSON.parse(item.rincianChillerJson || '[]'); } catch (e) { rincian = []; }
+      }
       if (Array.isArray(rincian) && rincian.length > 0) {
         rincian.forEach(r => addTrolleyRow(r.qty, r.unit || 'T'));
       } else {
-        addTrolleyRow('', isMochiItem(item) ? 'Ctn' : 'T');
+        addTrolleyRow('', (usesCtn && isMochiItem(item)) ? 'Ctn' : 'T');
       }
 
       recalcChillerModal();
@@ -3437,6 +3489,16 @@
       const btnAutoCtn = document.getElementById('btn-mobil-auto-ctn');
       btnAutoCtn.classList.toggle('hidden', !usesCtn);
       btnAutoCtn.title = 'Otomatis pecah target ke Karton (isi ' + ctnMult + ') + sisa';
+
+      const mobEdBox = document.getElementById('mobil-ed-box');
+      const mobEdContent = document.getElementById('mobil-ed-content');
+      if (item.ed && String(item.ed).trim()) {
+        mobEdContent.innerHTML = formatEdMultiLineHtml(item.ed);
+        mobEdBox.classList.remove('hidden');
+      } else {
+        mobEdBox.classList.add('hidden');
+      }
+
       document.getElementById('mobil-catatan').value = item.statusMobil === 'Selisih' ? (item.catatanMobil || '') : '';
 
       copyChillerToMobilRows();
@@ -3823,29 +3885,60 @@
     function downloadExcelTemplate() {
       const today = STATE.activeDate || STATE.todayStr || new Date().toISOString().slice(0, 10);
       const wsData = [
-        [today, 'ORIGINAL', 'CNC', 'MATCHA', 'SM MATCHA', 'TRM DUBAI', 'MOO MOO CHOC', 'MOO MOO CRUNCHY', 'MOCHI'],
-        ['ANGGREK', 1204, 406, 336, 0, 224, 180, 0, 210],
-        ['SETIABUDI', 896, 280, 252, 0, 224, 210, 0, 210],
-        ['BUAH BATU', 672, 168, 196, 0, 224, 250, 0, 150],
-        ['BRAGA', 1792, 616, 448, 168, 448, 500, 0, 510],
-        ['PASKAL', 448, 196, 112, 0, 112, 100, 0, 60],
-        ['KBP', 448, 84, 84, 0, 112, 50, 0, 60],
-        ['CDS 7 (Lembang)', 112, 56, 28, 0, 0, 10, 10, 0],
-        ['RUMOD', 56, 0, 0, 0, 0, 0, 0, 0],
-        ['Satelit Bandung 01 In-Transit (Kingsley)', 14, 0, 0, 0, 0, 0, 0, 0],
-        ['Satelit Bandung 02 In-Transit (BCW)', 224, 56, 56, 0, 0, 20, 0, 0],
-        ['MOKO', 0, 0, 0, 0, 0, 0, 0, 0],
-        ['PRJ', 0, 0, 0, 0, 0, 0, 0, 0],
-        ['Satelit Bandung 03 In-Transit (KM97)', 448, 84, 154, 0, 0, 100, 0, 0],
-        ['Satelit Bandung 04 In-Transit (Bandara Husein)', 14, 14, 14, 0, 0, 0, 0, 0],
-        ['PASTEUR', 0, 0, 0, 0, 0, 0, 0, 0]
+        [
+          today,
+          'ORIGINAL', 'ED ORIGINAL',
+          'CNC', 'ED CNC',
+          'MATCHA', 'ED MATCHA',
+          'SM MATCHA', 'ED SM MATCHA',
+          'TRM DUBAI', 'ED TRM DUBAI',
+          'MOO MOO CHOC', 'ED MOO MOO CHOC',
+          'MOO MOO CRUNCHY', 'ED MOO MOO CRUNCHY',
+          'MOCHI', 'ED MOCHI'
+        ],
+        ['ANGGREK', 1204, '', 406, '', 336, '', 0, '', 224, '', 180, '', 0, '', 210, ''],
+        ['SETIABUDI', 896, '', 280, '', 252, '', 0, '', 224, '', 210, '', 0, '', 210, ''],
+        ['BUAH BATU', 672, '', 168, '', 196, '', 0, '', 224, '', 250, '', 0, '', 150, ''],
+        ['BRAGA', 1792, '', 616, '', 448, '', 168, '', 448, '', 500, '', 0, '', 510, ''],
+        ['PASKAL', 448, '', 196, '', 112, '', 0, '', 112, '', 100, '', 0, '', 60, ''],
+        ['KBP', 448, '', 84, '', 84, '', 0, '', 112, '', 50, '', 0, '', 60, ''],
+        ['CDS 7 (Lembang)', 112, '', 56, '', 28, '', 0, '', 0, '', 10, '', 10, '', 0, ''],
+        ['RUMOD', 56, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, ''],
+        ['Satelit Bandung 01 In-Transit (Kingsley)', 14, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, ''],
+        ['Satelit Bandung 02 In-Transit (BCW)', 224, '', 56, '', 56, '', 0, '', 0, '', 20, '', 0, '', 0, ''],
+        ['MOKO', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, ''],
+        ['PRJ', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, ''],
+        ['Satelit Bandung 03 In-Transit (KM97)', 448, '', 84, '', 154, '', 0, '', 0, '', 100, '', 0, '', 0, ''],
+        ['Satelit Bandung 04 In-Transit (Bandara Husein)', 14, '', 14, '', 14, '', 0, '', 0, '', 0, '', 0, '', 0, ''],
+        ['PASTEUR', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '', 0, '']
       ];
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet(wsData);
-      ws['!cols'] = [{ wch: 36 }, { wch: 11 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 10 }];
+      ws['!cols'] = [
+        { wch: 36 },
+        { wch: 11 }, { wch: 14 },
+        { wch: 10 }, { wch: 14 },
+        { wch: 10 }, { wch: 14 },
+        { wch: 12 }, { wch: 14 },
+        { wch: 12 }, { wch: 14 },
+        { wch: 14 }, { wch: 14 },
+        { wch: 16 }, { wch: 16 },
+        { wch: 10 }, { wch: 14 }
+      ];
       XLSX.utils.book_append_sheet(wb, ws, 'FPP_Basahan');
       XLSX.writeFile(wb, 'Template_FPP_Basahan_' + today + '.xlsx');
-      showToast('Template Excel berhasil diunduh!', 'success');
+      showToast('Template Excel (dengan kolom ED per toko) berhasil diunduh!', 'success');
+    }
+
+    function normalizeExcelEdCell(raw) {
+      if (raw === null || raw === undefined) return '';
+      if (typeof raw === 'number' && raw > 30000) {
+        return formatIsoToShortEdUi(parseExcelDateCell(raw));
+      }
+      const s = String(raw).trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return formatIsoToShortEdUi(s);
+      return s;
     }
 
     function parseExcelDateCell(raw) {
@@ -3892,12 +3985,18 @@
           const headerRow = rows[headerRowIdx];
           const detectedDate = parseExcelDateCell(headerRow[tokoColIdx]);
 
-          // Baca SEMUA kolom produk secara dinamis hingga kolom TOTAL atau akhir header
+          // Baca SEMUA kolom produk & pasangan kolom ED per toko (contoh: "ED ORIGINAL")
           const colMap = {};
+          const edColMap = {};
           for (let c = tokoColIdx + 1; c < headerRow.length; c++) {
             const key = String(headerRow[c] || '').trim().toUpperCase();
             if (!key) continue;
             if (key === 'TOTAL') break;
+            if (key.indexOf('ED ') === 0) {
+              const targetKey = key.replace(/^ED\s+/, '').trim();
+              if (targetKey) edColMap[targetKey] = c;
+              continue;
+            }
             if (colMap[key] === undefined) {
               colMap[key] = c;
             }
@@ -3911,7 +4010,11 @@
             Object.keys(colMap).forEach(k => {
               const rawVal = rows[r][colMap[k]];
               const num = Number(String(rawVal).replace(/\./g, '').replace(/,/g, '.')) || 0;
-              if (num > 0) items.push({ key: k, qty: Math.floor(num) });
+              if (num > 0) {
+                const rawEd = (edColMap[k] !== undefined) ? rows[r][edColMap[k]] : '';
+                const edText = normalizeExcelEdCell(rawEd);
+                items.push({ key: k, qty: Math.floor(num), ed: edText });
+              }
             });
             if (items.length > 0) {
               parsedRows.push({ tujuanToko: tujuan, items: items });
@@ -3924,13 +4027,19 @@
           }
 
           STATE.excelParsedRows = parsedRows;
+          STATE.excelEdRules = {};
+          const itemTotals = {};
+          parsedRows.forEach(pr => {
+            pr.items.forEach(it => {
+              itemTotals[it.key] = (itemTotals[it.key] || 0) + Math.floor(Number(it.qty) || 0);
+            });
+          });
+          STATE.excelItemTotals = itemTotals;
+
           document.getElementById('excel-detected-date').value = detectedDate;
           document.getElementById('excel-preview-title').textContent = 'Terdeteksi ' + parsedRows.length + ' Toko Aktif dari ' + file.name;
-          document.getElementById('excel-preview-tbody').innerHTML = parsedRows.map(pr => {
-            const sum = pr.items.reduce((a, b) => a + b.qty, 0);
-            const badges = pr.items.map(it => `<span class="badge badge-muted" style="margin:2px;">${escapeHtml(it.key)}: ${formatNumber(it.qty)}</span>`).join('');
-            return `<tr><td><strong>${escapeHtml(pr.tujuanToko)}</strong></td><td>${badges}</td><td style="text-align:right; font-weight:800;">${formatNumber(sum)}</td></tr>`;
-          }).join('');
+          renderExcelEdSettings();
+          renderExcelPreviewTable();
           document.getElementById('excel-preview-card').classList.remove('hidden');
         } catch (err) {
           showToast('Gagal membaca file Excel: ' + err.message, 'error');
@@ -3939,8 +4048,138 @@
       reader.readAsArrayBuffer(file);
     }
 
+    function formatIsoToShortEdUi(isoStr) {
+      const p = String(isoStr || '').split('-');
+      if (p.length !== 3) return isoStr;
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const mIdx = Number(p[1]) - 1;
+      if (mIdx < 0 || mIdx > 11) return isoStr;
+      return ('0' + Number(p[2])).slice(-2) + ' ' + months[mIdx] + ' ' + p[0];
+    }
+
+    function computeEdPreviewMap() {
+      const pools = {};
+      Object.keys(STATE.excelEdRules || {}).forEach(k => {
+        const list = (STATE.excelEdRules[k] || [])
+          .map(r => ({ ed: String(r.ed || '').trim(), rem: Math.max(0, Math.floor(Number(r.qty) || 0)) }))
+          .filter(r => r.ed && r.rem > 0)
+          .sort((a, b) => a.ed.localeCompare(b.ed));
+        if (list.length > 0) pools[k] = list;
+      });
+      return pools;
+    }
+
+    function renderExcelPreviewTable() {
+      const pools = computeEdPreviewMap();
+      const tbody = document.getElementById('excel-preview-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = (STATE.excelParsedRows || []).map(pr => {
+        const sum = pr.items.reduce((a, b) => a + b.qty, 0);
+        const badges = pr.items.map(it => {
+          let edTag = '';
+          if (it.ed) {
+            edTag = ` <span style="color:var(--emerald); font-weight:700;">[${escapeHtml(it.ed)}]</span>`;
+          } else {
+            const pool = pools[it.key];
+            if (pool && pool.length > 0) {
+              let need = Math.floor(Number(it.qty) || 0);
+              const parts = [];
+              for (let i = 0; i < pool.length && need > 0; i++) {
+                if (pool[i].rem <= 0) continue;
+                const take = Math.min(pool[i].rem, need);
+                pool[i].rem -= take;
+                need -= take;
+                parts.push(formatIsoToShortEdUi(pool[i].ed) + (take < it.qty ? (' ' + take) : ''));
+              }
+              if (parts.length > 0) {
+                edTag = ` <span style="color:var(--primary); font-weight:700;">[${escapeHtml(parts.join(' / '))}]</span>`;
+              }
+            }
+          }
+          return `<span class="badge badge-muted" style="margin:2px;">${escapeHtml(it.key)}: ${formatNumber(it.qty)}${edTag}</span>`;
+        }).join('');
+        return `<tr><td><strong>${escapeHtml(pr.tujuanToko)}</strong></td><td>${badges}</td><td style="text-align:right; font-weight:800;">${formatNumber(sum)}</td></tr>`;
+      }).join('');
+    }
+
+    function renderExcelEdSettings() {
+      const wrap = document.getElementById('excel-ed-items-list');
+      if (!wrap) return;
+      const keys = Object.keys(STATE.excelItemTotals || {});
+      if (keys.length === 0) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = keys.map(k => {
+        const total = STATE.excelItemTotals[k] || 0;
+        const rules = STATE.excelEdRules[k] || [];
+        const assigned = rules.reduce((s, r) => s + (Math.max(0, Math.floor(Number(r.qty) || 0))), 0);
+        const diff = total - assigned;
+        const statusBadge = rules.length === 0
+          ? '<span class="badge badge-muted">Default otomatis</span>'
+          : (diff === 0
+            ? '<span class="badge badge-emerald">Pas (' + formatNumber(assigned) + '/' + formatNumber(total) + ')</span>'
+            : '<span class="badge badge-amber">Terisi ' + formatNumber(assigned) + '/' + formatNumber(total) + '</span>');
+
+        const rowsHtml = rules.map((r, idx) => `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">
+            <input type="date" class="form-control" style="height:36px; flex:1 1 150px;" value="${escapeHtml(r.ed || '')}" onchange="updateExcelEdRow('${escapeHtml(k)}', ${idx}, 'ed', this.value)">
+            <input type="number" min="0" inputmode="numeric" class="form-control" style="height:36px; width:120px;" placeholder="Qty" value="${r.qty !== undefined ? r.qty : ''}" oninput="updateExcelEdRow('${escapeHtml(k)}', ${idx}, 'qty', this.value)">
+            <button type="button" class="icon-btn" style="width:36px; height:36px; color:var(--rose);" onclick="removeExcelEdRow('${escapeHtml(k)}', ${idx})" title="Hapus ED">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `).join('');
+
+        return `
+          <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:13px;">${escapeHtml(k)}</strong>
+                <span class="badge badge-primary">Total FPP: ${formatNumber(total)}</span>
+                ${statusBadge}
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" style="min-height:32px; padding:0 10px; font-size:11.5px;" onclick="addExcelEdRow('${escapeHtml(k)}')">
+                <i class="fa-solid fa-plus"></i> Tambah ED
+              </button>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addExcelEdRow(itemKey) {
+      if (!STATE.excelEdRules[itemKey]) STATE.excelEdRules[itemKey] = [];
+      const baseDate = document.getElementById('excel-detected-date').value || STATE.todayStr || new Date().toISOString().slice(0, 10);
+      const total = STATE.excelItemTotals[itemKey] || 0;
+      const assigned = STATE.excelEdRules[itemKey].reduce((s, r) => s + (Math.max(0, Math.floor(Number(r.qty) || 0))), 0);
+      const sisa = Math.max(0, total - assigned);
+      STATE.excelEdRules[itemKey].push({ ed: baseDate, qty: sisa });
+      renderExcelEdSettings();
+      renderExcelPreviewTable();
+    }
+
+    function updateExcelEdRow(itemKey, idx, field, value) {
+      if (!STATE.excelEdRules[itemKey] || !STATE.excelEdRules[itemKey][idx]) return;
+      STATE.excelEdRules[itemKey][idx][field] = (field === 'qty') ? Math.max(0, Math.floor(Number(value) || 0)) : value;
+      if (field === 'ed') {
+        renderExcelEdSettings();
+      }
+      renderExcelPreviewTable();
+    }
+
+    function removeExcelEdRow(itemKey, idx) {
+      if (!STATE.excelEdRules[itemKey]) return;
+      STATE.excelEdRules[itemKey].splice(idx, 1);
+      renderExcelEdSettings();
+      renderExcelPreviewTable();
+    }
+
     function resetExcelPreview() {
       STATE.excelParsedRows = [];
+      STATE.excelEdRules = {};
+      STATE.excelItemTotals = {};
       document.getElementById('excel-file-input').value = '';
       document.getElementById('excel-preview-card').classList.add('hidden');
     }
@@ -3957,7 +4196,8 @@
         const res = await gasCall('apiImportExcelFpp', STATE.token, {
           tanggalFpp: tanggalFpp,
           overwrite: overwrite,
-          rows: STATE.excelParsedRows
+          rows: STATE.excelParsedRows,
+          edRules: STATE.excelEdRules
         });
         if (!res.ok) { showToast(res.error, 'error'); return; }
         showToast('Berhasil import ' + res.tokoCount + ' toko (' + res.itemCount + ' item) untuk ' + res.tanggalFpp, 'success');
@@ -4174,6 +4414,25 @@
       return dd + ' ' + mon + ' ' + yyyy + ' ' + hh + ':' + mm;
     }
 
+    /**
+     * Memecah teks ED multi-tanggal (dipisah '/' atau koma) menjadi baris-baris rapi
+     * agar sangat jelas dibaca di file PDF / Screenshot Surat Jalan maupun tabel web.
+     * Contoh input: "20 Dec 2026 (700) / 22 Dec 2026 (504)"
+     */
+    function formatEdMultiLineHtml(edRaw) {
+      const s = String(edRaw || '').trim();
+      if (!s) return '-';
+      const parts = s.split(/\s*\/\s*|\n+/).map(p => p.trim()).filter(Boolean);
+      if (parts.length <= 1) return escapeHtml(s);
+      return parts.map(p => {
+        const m = p.match(/^(.+?)\s*\(([^)]+)\)$/);
+        if (m) {
+          return `<span class="sj-ed-line">${escapeHtml(m[1].trim())} <span class="sj-ed-qty">(${escapeHtml(m[2].trim())})</span></span>`;
+        }
+        return `<span class="sj-ed-line">${escapeHtml(p)}</span>`;
+      }).join('');
+    }
+
     function buildSuratJalanPageHtml(toko, nowPrint) {
       const items = STATE.itemList.filter(it => it.kirimanId === toko.id);
       const isRetain = toko.jenis === 'RETAIN QC';
@@ -4204,7 +4463,7 @@
             <td class="center">${idx + 1}</td>
             <td><strong>${escapeHtml(it.namaItem)}</strong><span class="sj-sku">${escapeHtml(it.sku)}</span></td>
             ${isRetain ? `<td class="center">${escapeHtml(it.asalOrder || 'SETIABUDI')}</td>` : ''}
-            <td class="center">${escapeHtml(it.ed)}</td>
+            <td class="center" style="font-size: 9px;">${formatEdMultiLineHtml(it.ed)}</td>
             <td class="right">${formatNumber(qty)} ${escapeHtml(it.satuan)}</td>
             <td class="right">${ktnText}</td>
             <td>${pelNames}</td>
@@ -4267,14 +4526,14 @@
             <thead>
               <tr>
                 <th style="width: 3.5%;">NO</th>
-                <th style="width: ${isRetain ? '21.5%' : '26.5%'};">ITEM</th>
-                ${isRetain ? '<th style="width: 10%;">ASAL ORDER TOKO</th>' : ''}
-                <th style="width: 9%;">ED</th>
-                <th style="width: 8.5%;">QTY PCS</th>
+                <th style="width: ${isRetain ? '20.5%' : '24.5%'};">ITEM</th>
+                ${isRetain ? '<th style="width: 9.5%;">ASAL ORDER TOKO</th>' : ''}
+                <th style="width: ${isRetain ? '11.5%' : '12.5%'};">ED</th>
+                <th style="width: 8%;">QTY PCS</th>
                 <th style="width: 9.5%;">QTY KARTON</th>
-                <th style="width: ${isRetain ? '13.5%' : '15.5%'};">CRUMBLE / PELENGKAP</th>
+                <th style="width: ${isRetain ? '13%' : '15%'};">CRUMBLE / PELENGKAP</th>
                 <th style="width: 7%;">QTY</th>
-                <th style="width: ${isRetain ? '13%' : '16%'};">JUMLAH KERANJANG / TROLLEY</th>
+                <th style="width: ${isRetain ? '12.5%' : '15.5%'};">JUMLAH KERANJANG / TROLLEY</th>
                 <th style="width: 4.5%;">CEK</th>
               </tr>
             </thead>
